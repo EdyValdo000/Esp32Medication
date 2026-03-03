@@ -79,9 +79,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <MauiXaml Update="MenuLateral.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
+	  <MauiFont Update="Resources\Fonts\fontello.ttf">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </MauiFont>
+	</ItemGroup>
+
+	<ItemGroup>
 	  <MauiXaml Update="Pages\AlarmePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

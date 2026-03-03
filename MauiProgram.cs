@@ -11,14 +11,14 @@ namespace Esp32Medication
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
                 {
+                    fonts.AddFont("fontello.ttf", "fontello");
+
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 
                     fonts.AddFont("MiSans-Regular.ttf", "MiSans-Regular");
                     fonts.AddFont("MiSans-Medium.ttf", "MiSans-Medium");
-                    fonts.AddFont("MiSans-Bold.ttf", "MiSans-Bold");
-
-                    fonts.AddFont("fontello.ttf", "fontello");
+                    fonts.AddFont("MiSans-Bold.ttf", "MiSans-Bold");                    
                 });
 
 #if DEBUG

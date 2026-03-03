@@ -70,6 +70,26 @@
                 </CollectionView>
             </VerticalStackLayout>
         </ScrollView>
+        <!-- Botão flutuante de atualizar -->
+        <Button x:Name="RefreshButton" 
+                Text="↻" 
+                WidthRequest="56" 
+                HeightRequest="56" 
+                CornerRadius="28"
+                TextColor="{StaticResource TextWhite}"
+                FontSize="28"
+                HorizontalOptions="End" 
+                VerticalOptions="End"
+                Margin="0,0,20,30"
+                Clicked="OnRefreshClicked">
+            <Button.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
+                    <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                    <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.5" />
+                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+                </LinearGradientBrush>
+            </Button.Background>
+        </Button>
     </Grid>
 
 </ContentPage>

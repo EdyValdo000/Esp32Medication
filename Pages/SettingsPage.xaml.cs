@@ -1,16 +1,14 @@
-using Microsoft.Maui.Storage;
+using Esp32Medication.Services;
 
 namespace Esp32Medication.Pages;
 
 public partial class SettingsPage : ContentPage
 {
-    const string ThemePrefKey = "AppTheme"; // values: "Light", "Dark", "System"
+    const string ThemePrefKey = "AppTheme";
 
     public SettingsPage()
     {
         InitializeComponent();
-
-        // Initialize theme switch based on saved preference or current app theme
         LoadThemePreference();
     }
 
@@ -20,17 +18,16 @@ public partial class SettingsPage : ContentPage
         if (pref == "Dark")
         {
             ThemeSwitch.IsToggled = true;
-            Application.Current.UserAppTheme = AppTheme.Dark;
+            Application.Current!.UserAppTheme = AppTheme.Dark;
         }
         else if (pref == "Light")
         {
             ThemeSwitch.IsToggled = false;
-            Application.Current.UserAppTheme = AppTheme.Light;
+            Application.Current!.UserAppTheme = AppTheme.Light;
         }
         else
         {
-            // System/default
-            ThemeSwitch.IsToggled = Application.Current.RequestedTheme == AppTheme.Dark;
+            ThemeSwitch.IsToggled = Application.Current!.RequestedTheme == AppTheme.Dark;
             Application.Current.UserAppTheme = AppTheme.Unspecified;
         }
     }
@@ -39,21 +36,18 @@ public partial class SettingsPage : ContentPage
     {
         if (e.Value)
         {
-            // turn on dark
-            Application.Current.UserAppTheme = AppTheme.Dark;
+            Application.Current!.UserAppTheme = AppTheme.Dark;
             Preferences.Set(ThemePrefKey, "Dark");
         }
         else
         {
-            // set light
-            Application.Current.UserAppTheme = AppTheme.Light;
+            Application.Current!.UserAppTheme = AppTheme.Light;
             Preferences.Set(ThemePrefKey, "Light");
         }
     }
 
     private async void OnConnectionClicked(object sender, EventArgs e)
     {
-        // Open IP entry popup
         await Navigation.PushModalAsync(new IpEntryPopup());
     }
 
@@ -64,7 +58,62 @@ public partial class SettingsPage : ContentPage
 
     private async void OnAlarmSoundClicked(object sender, EventArgs e)
     {
-        // Show the alarm popup (ConnectionPopup is used as the alarm alert)
         await Navigation.PushModalAsync(new ConnectionPopup());
+    }
+
+    private async void OnDeleteAllAlarmsClicked(object sender, EventArgs e)
+    {
+        // Confirmar com o usuário
+        bool confirm = await Shell.Current.DisplayAlertAsync(
+            "Eliminar todos os alarmes",
+            "Tem certeza que deseja eliminar TODOS os alarmes? Esta ação não pode ser desfeita.",
+            "Sim, eliminar",
+            "Cancelar");
+
+        if (!confirm) return;        
+
+        try
+        {            
+            // Chamar o serviço para eliminar todos os alarmes
+            await AlarmService.DeleteAllAlarmsAsync();
+
+            // Feedback de sucesso
+            await Shell.Current.DisplayAlertAsync("Sucesso", "Todos os alarmes foram eliminados com sucesso!", "OK");
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlertAsync("Erro", $"Falha ao eliminar alarmes: {ex.Message}", "OK");
+        }
+    }
+
+    private async void OnClearHistoryClicked(object sender, EventArgs e)
+    {
+        // Confirmar com o usuário
+        bool confirm = await DisplayAlertAsync(
+            "Limpar histórico",
+            "Tem certeza que deseja limpar TODO o histórico? Esta ação não pode ser desfeita.",
+            "Sim, limpar",
+            "Cancelar");
+
+        if (!confirm) return;
+        
+        try
+        {
+            // Mostrar indicador de carregamento
+            bool result = await AlarmService.ClearHistoryAsync();
+
+            if (result)
+            {
+                await DisplayAlertAsync("Sucesso", "Histórico limpo com sucesso!", "OK");
+            }
+            else
+            {
+                await DisplayAlertAsync("Aviso", "Histórico local limpo, mas não foi possível sincronizar com o dispositivo.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Erro", $"Falha ao limpar histórico: {ex.Message}", "OK");
+        }
     }
 }

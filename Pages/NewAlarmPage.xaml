@@ -33,7 +33,7 @@
                             <RoundRectangle CornerRadius="16"/>
                         </Border.StrokeShape>
                         <HorizontalStackLayout Spacing="6">
-                            <Label x:Name="ConnectionStatusText"
+                            <Label x:Name="ConnectionStatus"
                                    Text="Conectado"
                                    FontSize="12"
                                    FontFamily="MiSans-Medium"

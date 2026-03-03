@@ -6,7 +6,7 @@
 
     <Grid BackgroundColor="{StaticResource Background}">
         <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="12">               
+            <VerticalStackLayout Padding="20" Spacing="12">
                 <Label Text="Geral" FontSize="12" TextColor="{StaticResource TextSecondary}" />
 
                 <!-- Cards -->
@@ -67,10 +67,41 @@
                     </Grid>
                 </Border>
 
+                <!-- Botão de Perigo -->
+                <Label Text="Zona de Perigo" FontSize="12" TextColor="{StaticResource Danger}" Margin="0,16,0,0" />
+
+                <Border BackgroundColor="{StaticResource Surface}" Padding="12">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDeleteAllAlarmsClicked" NumberOfTapsRequired="1" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0" FontFamily="fontello" Text="&#61646;" FontSize="20" VerticalOptions="Center" TextColor="{StaticResource Danger}" />
+                        <Label Grid.Column="1" Text="Eliminar todos os alarmes" VerticalOptions="Center" TextColor="{StaticResource Danger}" FontAttributes="Bold" />
+                        <Label Grid.Column="2" FontFamily="fontello" Text="&#59392;" VerticalOptions="Center" HorizontalOptions="End" TextColor="{StaticResource Danger}" />
+                    </Grid>
+                </Border>
+
+                <!-- Depois do botão de eliminar alarmes -->
+                <Border BackgroundColor="{StaticResource Surface}" Padding="12" Margin="0,4,0,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnClearHistoryClicked" NumberOfTapsRequired="1" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0" FontFamily="fontello" Text="&#61646;" FontSize="20" VerticalOptions="Center" TextColor="{StaticResource Danger}" />
+                        <Label Grid.Column="1" Text="Limpar histórico" VerticalOptions="Center" TextColor="{StaticResource Danger}" FontAttributes="Bold" />
+                        <Label Grid.Column="2" FontFamily="fontello" Text="&#59392;" VerticalOptions="Center" HorizontalOptions="End" TextColor="{StaticResource Danger}" />
+                    </Grid>
+                </Border>
+
                 <Label Text="Sobre" FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" Margin="0,20,0,0" />
                 <Label Text="Versão 1.0.0" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </ScrollView>
     </Grid>
-
 </ContentPage>

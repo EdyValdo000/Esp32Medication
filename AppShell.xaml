@@ -13,7 +13,7 @@
             <Label FontFamily="fontello" 
                    x:Name="ConectionIcon"
                    Text="&#61630;" 
-                   TextColor="{StaticResource Primary}"
+                   TextColor="Red"
                    VerticalOptions="Center"
                    HorizontalOptions="End"
                    FontSize="24"/>

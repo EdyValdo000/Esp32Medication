@@ -1,12 +1,41 @@
-﻿namespace Esp32Medication
+﻿using Esp32Medication.Services;
+
+namespace Esp32Medication;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
+    public AppShell()
     {
-        public AppShell()
+        InitializeComponent();
+        Routing.RegisterRoute("connectionpopup", typeof(Pages.ConnectionPopup));
+        UpdateConnectionIcon(AlarmService.IsConnected);
+        AlarmService.ConnectionChanged += OnConnectionChanged;
+    }
+
+    private void OnConnectionChanged(object? sender, bool isConnected)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
         {
-            InitializeComponent();
-            // Register route to the ConnectionPopup page so it can be opened via routing
-            Routing.RegisterRoute("connectionpopup", typeof(Pages.ConnectionPopup));
+            UpdateConnectionIcon(isConnected);
+        });
+    }
+
+    private void UpdateConnectionIcon(bool isConnected)
+    {
+        if (ConectionIcon != null)
+        {
+            if (isConnected)
+            {
+                ConectionIcon.TextColor = (App.Current != null) ? 
+                    (Color)App.Current.Resources["Primary"] : Colors.Green;
+            }
+            else ConectionIcon.TextColor = Colors.Red;
         }
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        AlarmService.ConnectionChanged -= OnConnectionChanged;
     }
 }
