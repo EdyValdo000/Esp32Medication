@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=375, initial-scale=1.0">
+    <title>Medication Alert Popup</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'AlibabaSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Regular.otf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Medium.otf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/Alibaba-PuHuiTi-Bold.otf');
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 375px;
+            height: 667px;
+            background-color: #f5f5f5;
+            font-family: 'AlibabaSans-Regular', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background-image: url('https://images.unsplash.com/photo-1550989460-0adf9ea622e2?q=80&w=375&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+
+        /* Popup Card */
+        .card {
+            position: relative;
+            z-index: 20;
+            width: 310px;
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            box-sizing: border-box;
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .icon-wrapper {
+            width: 64px;
+            height: 64px;
+            background-color: #FEF2F2;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .icon-wrapper i {
+            font-size: 32px;
+            color: #EF4444;
+        }
+
+        .title {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 20px;
+            color: #1F2937;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        /* Time Display */
+        .time-display {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 56px;
+            color: #3B82F6;
+            margin: 0 0 8px 0;
+            line-height: 1;
+        }
+
+        .message {
+            font-size: 15px;
+            color: #6B7280;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        /* Compartment Badge */
+        .compartment-badge {
+            display: inline-block;
+            background-color: #EFF6FF;
+            color: #2563EB;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: 'AlibabaSans-Medium';
+            font-size: 14px;
+            border: 1px solid #BFDBFE;
+            margin-bottom: 32px;
+        }
+
+        /* Checklist Options */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background-color: #F9FAFB;
+        }
+
+        .option.selected {
+            border-color: #3B82F6;
+            background-color: #EFF6FF;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #D1D5DB;
+            border-radius: 6px;
+            margin-right: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .option.selected .checkbox {
+            background-color: #3B82F6;
+            border-color: #3B82F6;
+        }
+        
+        .option.selected .checkbox i {
+            color: white;
+            font-size: 14px;
+        }
+
+        .option:not(.selected) .checkbox i {
+            display: none;
+        }
+
+        .option-text {
+            font-size: 16px;
+            color: #374151;
+            font-family: 'AlibabaSans-Medium';
+        }
+
+        /* Action Button */
+        .btn-confirm {
+            width: 100%;
+            padding: 16px;
+            background-color: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'AlibabaSans-Bold';
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-confirm:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Background Elements for Context (Simulating an app screen behind) -->
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
+         <!-- This area is blurred by the overlay -->
+    </div>
+
+    <div class="overlay"></div>
+
+    <div class="card">
+        <div class="header">
+            <div class="icon-wrapper">
+                <i class="ri-alarm-warning-fill"></i>
+            </div>
+            <h1 class="title">ALERTA DE MEDICAÇÃO!</h1>
+        </div>
+
+        <div class="time-display">12:45</div>
+        
+        <p class="message">Chegou a hora de tomar seu medicamento:</p>
+        
+        <div class="compartment-badge">
+            COMPARTIMENTO 2
+        </div>
+
+        <div class="checklist">
+            <div class="option">
+                <div class="checkbox">
+                    <i class="ri-check-line"></i>
+                </div>
+                <span class="option-text">Tomei o medicamento</span>
+            </div>
+            
+            <div class="option selected">
+                <div class="checkbox">
+                    <i class="ri-check-line"></i>
+                </div>
+                <span class="option-text">Não tomei</span>
+            </div>
+        </div>
+
+        <button class="btn-confirm">CONFIRMAR</button>
+    </div>
+
+</body>
+</html>

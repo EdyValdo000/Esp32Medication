@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=375, initial-scale=1.0">
+    <title>MediAlarm Splash Screen</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf') format('truetype');
+        }
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf') format('truetype');
+        }
+        @font-face {
+            font-family: 'MiSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Medium.ttf') format('truetype');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 375px;
+            height: 812px; /* Typical mobile height for preview */
+            background: linear-gradient(135deg, #0066ff 0%, #0044ee 50%, #0033cc 100%);
+            font-family: 'MiSans-Regular', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative Background Elements */
+        .bg-circle-1 {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            z-index: 1;
+        }
+
+        .bg-circle-2 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+            z-index: 1;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Logo Design */
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo-icon {
+            font-size: 64px;
+            color: #ffffff;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 35px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        /* Text Styling */
+        .app-name {
+            font-family: 'MiSans-Bold', sans-serif;
+            font-size: 36px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .app-subtitle {
+            font-family: 'MiSans-Medium', sans-serif;
+            font-size: 16px;
+            opacity: 0.8;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+        }
+
+        /* Loading Indicator */
+        .loader-container {
+            position: absolute;
+            bottom: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .version-text {
+            font-size: 12px;
+            opacity: 0.6;
+            font-family: 'MiSans-Regular';
+        }
+
+        /* Floating elements for visual interest */
+        .floating-pill {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 24px;
+            z-index: 2;
+        }
+        .fp-1 { top: 15%; right: 15%; transform: rotate(15deg); }
+        .fp-2 { bottom: 25%; left: 10%; transform: rotate(-20deg); }
+        .fp-3 { top: 40%; left: 15%; font-size: 16px; transform: rotate(45deg); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Decorative Background -->
+    <div class="bg-circle-1"></div>
+    <div class="bg-circle-2"></div>
+    
+    <!-- Floating Background Icons -->
+    <i class="ri-capsule-fill floating-pill fp-1"></i>
+    <i class="ri-heart-pulse-fill floating-pill fp-2"></i>
+    <i class="ri-hospital-line floating-pill fp-3"></i>
+
+    <div class="content-wrapper">
+        <div class="logo-container">
+            <div class="pulse-ring"></div>
+            <i class="ri-health-book-line logo-icon"></i>
+        </div>
+
+        <h1 class="app-name">MediAlarm</h1>
+        <p class="app-subtitle">Lembrete de Medicamentos</p>
+    </div>
+
+    <div class="loader-container">
+        <div class="spinner"></div>
+        <span class="version-text">v 1.0.0</span>
+    </div>
+
+</body>
+</html>

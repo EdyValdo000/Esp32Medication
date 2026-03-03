@@ -1,0 +1,58 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Esp32Medication"
+             xmlns:converters="clr-namespace:Esp32Medication.Converters"
+             x:Class="Esp32Medication.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <!--<ResourceDictionary Source="Resources/Styles/Styles.xaml" />-->
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Font Families -->
+            <OnPlatform x:Key="MiSansRegular"
+                    x:TypeArguments="x:String">
+                <On Platform="Android">MiSans-Regular.ttf#MiSans-Regular</On>
+            </OnPlatform>
+
+            <OnPlatform x:Key="MiSansMedium"
+                    x:TypeArguments="x:String">
+                <On Platform="Android">MiSans-Medium.ttf#MiSans-Medium</On>
+            </OnPlatform>
+
+            <OnPlatform x:Key="MiSansBold"
+                    x:TypeArguments="x:String">
+                <On Platform="Android">MiSans-Bold.ttf#MiSans-Bold</On>
+            </OnPlatform>
+            
+            <!-- App font family resource (fallback to system fonts per platform) -->
+            <OnPlatform x:Key="AppFontFamily" x:TypeArguments="x:String">
+                <On Platform="Android">sans-serif</On>
+                <On Platform="iOS">Helvetica Neue</On>
+                <On Platform="MacCatalyst">Helvetica Neue</On>
+                <On Platform="Windows">Segoe UI</On>
+            </OnPlatform>
+
+            <!-- Implicit styles to standardize typography across the app -->
+            <Style TargetType="Label">
+                <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+            </Style>
+
+            <Style TargetType="Button">
+                <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            </Style>
+
+            <Style TargetType="Entry">
+                <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            </Style>
+            
+            <!-- Converters -->
+            <converters:TimeSpanToStringConverter x:Key="TimeSpanToStringConverter" />
+            <converters:BoolToStatusConverter x:Key="BoolToStatusConverter" />
+            
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

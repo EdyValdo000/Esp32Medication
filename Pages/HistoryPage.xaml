@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.Pages.HistoryPage"
+             Title="Histórico">
+
+    <Grid BackgroundColor="{StaticResource Background}" RowDefinitions="Auto,*">
+
+        <!-- Stats Card -->
+        <Border BackgroundColor="{StaticResource Surface}" Padding="16">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="16" />
+            </Border.StrokeShape>
+            <HorizontalStackLayout Spacing="12">
+                <Border x:Name="ChartContainer" WidthRequest="100" HeightRequest="100" HorizontalOptions="Start" VerticalOptions="Center" BackgroundColor="{StaticResource SurfaceVariant}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="60" />
+                    </Border.StrokeShape>
+                    <Grid>
+                        <Border WidthRequest="80" HeightRequest="80" BackgroundColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="40" />
+                            </Border.StrokeShape>
+                            <Label x:Name="ChartPercentage" Text="85%" FontAttributes="Bold" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" TextColor="White" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <VerticalStackLayout>
+                    <Label Text="Esta semana:" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Label x:Name="ChartSummaryLabel" Text="--% dos medicamentos" FontAttributes="Bold" FontSize="16" />
+                    <Label x:Name="ChartCountLabel" Text="0 de 0 doses tomadas" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+        </Border>
+        
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="16">
+                <!-- History list driven by CollectionView -->
+                <CollectionView x:Name="HistoryCollection" ItemsLayout="VerticalList" BackgroundColor="Transparent">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border BackgroundColor="{StaticResource Surface}" Padding="12" Margin="0,6,0,6">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <HorizontalStackLayout HorizontalOptions="FillAndExpand" VerticalOptions="Center" Spacing="12">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Compartment}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                        <Label Text="{Binding Times}" FontAttributes="Bold" FontSize="20" />
+                                    </VerticalStackLayout>
+                            <Label FontFamily="fontello" FontSize="20" HorizontalOptions="EndAndExpand" VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="True">
+                                        <!-- check icon (code from config_fontello.json: 59399) -->
+                                        <Setter Property="Text" Value="&#59399;" />
+                                        <Setter Property="TextColor" Value="{StaticResource ServoActive}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="False">
+                                        <!-- attention icon (code 59400) -->
+                                        <Setter Property="Text" Value="&#61629;" />
+                                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>

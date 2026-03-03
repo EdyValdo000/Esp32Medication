@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.MenuLateral"
+             BackgroundColor="{StaticResource Background}">
+
+    <!-- Overlay (fundo escuro) -->
+    <Grid>
+        <!-- Overlay semi-transparente -->
+        <Border BackgroundColor="{StaticResource Overlay}"
+                StrokeThickness="0"
+                HorizontalOptions="Fill"
+                VerticalOptions="Fill"/>
+
+        <!-- Sidebar -->
+        <Border x:Name="Sidebar"
+                WidthRequest="280"
+                HeightRequest="812"
+                HorizontalOptions="Start"
+                VerticalOptions="Fill"
+                BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0"
+                Margin="0,0,0,0">
+
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="0,20,20,0"/>
+            </Border.StrokeShape>
+
+            <Grid>
+                <!-- Linha decorativa com gradiente no topo -->
+                <Border HeightRequest="4"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Start"
+                        Margin="0,0,0,0"
+                        StrokeThickness="0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="{StaticResource TopLineGradientStart}" Offset="0.0"/>
+                            <GradientStop Color="{StaticResource TopLineGradientMid}" Offset="0.5"/>
+                            <GradientStop Color="{StaticResource TopLineGradientEnd}" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="0"/>
+                    </Border.StrokeShape>
+                </Border>
+
+                <VerticalStackLayout Spacing="0" Margin="0,20,0,0">
+
+                    <!-- Header com Avatar e Info do Usuário - Gradiente Azul -->
+                    <Border Padding="24,30,24,20"
+                            StrokeThickness="0"
+                            Margin="0,0,0,10">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="{StaticResource HeaderGradientStart}" Offset="0.0"/>
+                                <GradientStop Color="{StaticResource HeaderGradientMid}" Offset="0.5"/>
+                                <GradientStop Color="{StaticResource HeaderGradientEnd}" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+
+                        <HorizontalStackLayout Spacing="16">
+                            <!-- Avatar - Círculo com gradiente -->
+                            <Border WidthRequest="48"
+                                    HeightRequest="48"
+                                    StrokeThickness="0">
+                                    <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="{StaticResource AvatarGradientStart}" Offset="0.0"/>
+                                        <GradientStop Color="{StaticResource AvatarGradientEnd}" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="24"/>
+                                </Border.StrokeShape>
+
+                                <Label Text="ADM"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="White"/>
+                            </Border>
+
+                            <!-- Informações do usuário -->
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Administrador"
+                                       FontFamily="MiSans-Medium"
+                                       FontSize="16"
+                                       TextColor="{StaticResource TextPrimary}"/>
+
+                                <Label Text="Sistema de Medicação"
+                                       FontFamily="MiSans-Regular"
+                                       FontSize="12"
+                                       TextColor="{StaticResource TextSecondary}"/>
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- Menu List -->
+                    <ScrollView>
+                        <VerticalStackLayout Spacing="0" Padding="0,0,0,0">
+
+                            <!-- Home -->
+                            <Border x:Name="HomeItem"
+                                    Padding="13,13"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMenuItemTapped"
+                                                          CommandParameter="Home"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid>
+                                    <!-- Fundo de seleção com gradiente suave -->
+                                    <Border x:Name="HomeBackground"
+                                            BackgroundColor="Transparent"
+                                            Opacity="0"
+                                            Margin="0,0,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="{StaticResource HeaderGradientStart}" Offset="0.0"/>
+                                                <GradientStop Color="{StaticResource White}" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <!-- Barra de seleção (só visível quando selecionado) -->
+                                    <Border x:Name="HomeBar"
+                                            BackgroundColor="{StaticResource Primary}"
+                                            WidthRequest="0"
+                                            HeightRequest="48"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Fill"
+                                            Margin="0,0,0,0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="0,4,4,0"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <!-- Conteúdo -->
+                                    <HorizontalStackLayout Spacing="14"
+                                                            Margin="20,0,0,0">
+                                        <Image x:Name="HomeIcon">
+                                            <Image.Source>
+                                                <FontImageSource FontFamily="fontello"
+                                                                 Glyph="&#59393;"
+                                                                 Size="20"
+                                                                 Color="{StaticResource Gray600}"/>
+                                            </Image.Source>
+                                        </Image>
+                                        <Label x:Name="HomeLabel"
+                                               Text="Home"
+                                               FontFamily="MiSans-Medium"
+                                               FontSize="15"
+                                               TextColor="{StaticResource Gray600}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Meus Alarmes -->
+                            <Border x:Name="AlarmesItem"
+                                    Padding="13,13"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMenuItemTapped"
+                                                          CommandParameter="Alarmes"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid>
+                                    <Border x:Name="AlarmesBackground"
+                                            BackgroundColor="Transparent"
+                                            Opacity="0"
+                                            Margin="0,0,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="{StaticResource HeaderGradientStart}" Offset="0.0"/>
+                                                <GradientStop Color="{StaticResource White}" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <Border x:Name="AlarmesBar"
+                                            BackgroundColor="{StaticResource Primary}"
+                                            WidthRequest="0"
+                                            HeightRequest="48"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Fill"
+                                            Margin="0,0,0,0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="0,4,4,0"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <HorizontalStackLayout Spacing="14"
+                                                            Margin="20,0,0,0">
+                                        <Image x:Name="AlarmesIcon">
+                                            <Image.Source>
+                                                <FontImageSource FontFamily="fontello" 
+                                                                 Glyph="&#59392;" 
+                                                                 Size="20" 
+                                                                 Color="{StaticResource Gray600}"/>
+                                            </Image.Source>
+                                        </Image>
+                                        <Label x:Name="AlarmesLabel"
+                                               Text="Meus Alarmes"
+                                               FontFamily="MiSans-Medium"
+                                               FontSize="15"
+                                               TextColor="{StaticResource Gray600}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Novo Alarme -->
+                            <Border x:Name="NovoAlarmeItem"
+                                    Padding="13,13"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMenuItemTapped"
+                                                          CommandParameter="NovoAlarme"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid>
+                                    <Border x:Name="NovoAlarmeBackground"
+                                            BackgroundColor="Transparent"
+                                            Opacity="0"
+                                            Margin="0,0,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#E3F2FD" Offset="0.0"/>
+                                                <GradientStop Color="#FFFFFF" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <Border x:Name="NovoAlarmeBar"
+                                            BackgroundColor="#2196F3"
+                                            WidthRequest="0"
+                                            HeightRequest="48"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Fill"
+                                            Margin="0,0,0,0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="0,4,4,0"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <HorizontalStackLayout Spacing="14"
+                                                            Margin="20,0,0,0">
+                                        <Image x:Name="NovoAlarmeIcon">
+                                            <Image.Source>
+                                        <FontImageSource FontFamily="fontello" 
+                                                             Glyph="&#59397;" 
+                                                             Size="20" 
+                                                             Color="{StaticResource Gray600}"/>
+                                            </Image.Source>
+                                        </Image>
+                                        <Label x:Name="NovoAlarmeLabel"
+                                               Text="Novo Alarme"
+                                               FontFamily="MiSans-Medium"
+                                               FontSize="15"
+                                               TextColor="{StaticResource Gray600}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Divisor sutil -->
+                            <Border HeightRequest="1"
+                                    BackgroundColor="{StaticResource Border}"
+                                    Margin="20,12"
+                                    StrokeThickness="0"/>
+
+                            <!-- Sobre -->
+                            <Border x:Name="SobreItem"
+                                    Padding="13,13"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMenuItemTapped"
+                                                          CommandParameter="Sobre"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid>
+                                    <Border x:Name="SobreBackground"
+                                            BackgroundColor="Transparent"
+                                            Opacity="0"
+                                            Margin="0,0,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="{StaticResource HeaderGradientStart}" Offset="0.0"/>
+                                                <GradientStop Color="{StaticResource White}" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <Border x:Name="SobreBar"
+                                            BackgroundColor="{StaticResource Primary}"
+                                            WidthRequest="0"
+                                            HeightRequest="48"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Fill"
+                                            Margin="0,0,0,0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="0,4,4,0"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <HorizontalStackLayout Spacing="14"
+                                                            Margin="20,0,0,0">
+                                        <Image x:Name="SobreIcon" >
+                                            <Image.Source>
+                                                <FontImageSource FontFamily="fontello" 
+                                                            Glyph="&#61574;" 
+                                                            Size="20" 
+                                                            Color="{StaticResource Gray600}"/>
+                                            </Image.Source>
+                                        </Image>
+                                        <Label x:Name="SobreLabel"
+                                               Text="Sobre"
+                                               FontFamily="MiSans-Medium"
+                                               FontSize="15"
+                                               TextColor="{StaticResource Gray600}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Configurações -->
+                            <Border x:Name="ConfigItem"
+                                    Padding="13,13"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMenuItemTapped"
+                                                          CommandParameter="Config"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid>
+                                    <Border x:Name="ConfigBackground"
+                                            BackgroundColor="Transparent"
+                                            Opacity="0"
+                                            Margin="0,0,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#E3F2FD" Offset="0.0"/>
+                                                <GradientStop Color="#FFFFFF" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <Border x:Name="ConfigBar"
+                                            BackgroundColor="{StaticResource Primary}"
+                                            WidthRequest="0"
+                                            HeightRequest="48"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Fill"
+                                            Margin="0,0,0,0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="0,4,4,0"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <HorizontalStackLayout Spacing="14"
+                                                            Margin="20,0,0,0">
+                                        <Image x:Name="ConfigIcon">
+                                            <Image.Source>
+                                                <FontImageSource FontFamily="fontello"
+                                                                 Glyph="&#59394;"
+                                                                 Size="20"
+                                                                 Color="{StaticResource Gray600}"/>
+                                            </Image.Source>
+                                        </Image>
+                                        <Label x:Name="ConfigLabel"
+                                               Text="Configurações"
+                                               FontFamily="MiSans-Medium"
+                                               FontSize="15"
+                                               TextColor="{StaticResource Gray600}"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Conexão -->
+                            <Border x:Name="ConexaoItem"
+                                    Padding="13,13"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMenuItemTapped"
+                                                          CommandParameter="Conexao"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid>
+                                    <Border x:Name="ConexaoBackground"
+                                            BackgroundColor="Transparent"
+                                            Opacity="0"
+                                            Margin="0,0,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#E3F2FD" Offset="0.0"/>
+                                                <GradientStop Color="#FFFFFF" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <Border x:Name="ConexaoBar"
+                                            BackgroundColor="#2196F3"
+                                            WidthRequest="0"
+                                            HeightRequest="48"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Fill"
+                                            Margin="0,0,0,0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="0,4,4,0"/>
+                                        </Border.StrokeShape>
+                                    </Border>
+
+                                    <HorizontalStackLayout Spacing="14"
+                                                            Margin="20,0,0,0">
+                                        <Image x:Name="ConexaoIcon">
+                                            <Image.Source>
+                                                <FontImageSource FontFamily="fontello" 
+                                                             Glyph="&#59395;" 
+                                                             Size="20" 
+                                                             Color="#475569"/>
+                                            </Image.Source>
+                                        </Image>
+                                        <Label x:Name="ConexaoLabel"
+                                               Text="Conexão"
+                                               FontFamily="MiSans-Medium"
+                                               FontSize="15"
+                                               TextColor="#475569"
+                                               VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <!-- Footer / Logout -->
+                    <Border BackgroundColor="Transparent"
+                            Padding="24,16,24,30"
+                            StrokeThickness="1"
+                            Stroke="{StaticResource Divider}"
+                            Margin="12,10,12,0">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLogoutTapped"/>
+                        </Border.GestureRecognizers>
+
+                        <HorizontalStackLayout Spacing="14">
+                                    <Image>
+                                        <Image.Source>
+                                            <FontImageSource FontFamily="fontello" 
+                                                         Glyph="&#59396;" 
+                                                         Size="20" 
+                                                         Color="{StaticResource Danger}"/>
+                                        </Image.Source>
+                                    </Image>
+                                    <Label Text="Sair"
+                                           FontFamily="MiSans-Medium"
+                                           FontSize="15"
+                                           TextColor="{StaticResource Danger}"
+                                           VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

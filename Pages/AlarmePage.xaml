@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Esp32Medication.Models"
+             x:Class="Esp32Medication.Pages.AlarmePage"
+             Title="Alarmes"
+             BackgroundColor="{StaticResource Background}">
+
+    <Grid Margin="5" Padding="10">
+        <CollectionView x:Name="AlarmsCollection"
+                        Margin="16,16,16,90"
+                        ItemsLayout="VerticalList">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Alarm">
+                    <Border Padding="16" Margin="0,0,0,12" BackgroundColor="{StaticResource Surface}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Time, Converter={StaticResource TimeSpanToStringConverter}}"
+                                       FontAttributes="Bold"
+                                       FontSize="32"
+                                       TextColor="#111827" />
+                                <Label FontSize="14" TextColor="#6B7280">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Compartimento: " FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                            <Span Text="{Binding Compartment}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <!-- status removed -->
+                            </VerticalStackLayout>
+
+                            <HorizontalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="8">
+                                <ImageButton Clicked="OnEditClicked" CommandParameter="{Binding .}" BackgroundColor="Transparent" WidthRequest="20" HeightRequest="20" CornerRadius="20">
+                                    <ImageButton.Source>
+                                        <FontImageSource FontFamily="fontello" 
+                                                         Glyph="&#61628;"
+                                                         Color="{StaticResource Primary}" />
+                                        </ImageButton.Source>
+                                </ImageButton>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Floating Action Button -->
+        <Button x:Name="Fab" Text="+" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                TextColor="{StaticResource TextWhite}"
+                FontSize="28"
+                HorizontalOptions="End" VerticalOptions="End"
+                Margin="0,0,20,30"
+                Clicked="OnAddAlarmClicked">
+            <Button.Background>
+                <!-- More pleasing multi-stop diagonal gradient with softer transition -->
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
+                    <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                    <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.5" />
+                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+                </LinearGradientBrush>
+            </Button.Background>
+        </Button>
+    </Grid>
+
+</ContentPage>

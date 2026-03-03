@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.Pages.SettingsPage"
+             Title="Configurações">
+
+    <Grid BackgroundColor="{StaticResource Background}">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="12">               
+                <Label Text="Geral" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+
+                <!-- Cards -->
+                <VerticalStackLayout Spacing="8">
+                    <Border BackgroundColor="{StaticResource Surface}" Padding="12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnConnectionClicked" NumberOfTapsRequired="1" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0" FontFamily="fontello" Text="&#61644;" FontSize="20" VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                            <Label Grid.Column="1" Text="Conexão" VerticalOptions="Center" />
+                            <Label Grid.Column="2" FontFamily="fontello" Text="&#59392;" VerticalOptions="Center" HorizontalOptions="End" TextColor="{StaticResource Gray400Brush}" />
+                        </Grid>
+                    </Border>
+
+                    <Border BackgroundColor="{StaticResource Surface}" Padding="12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNotificationsClicked" NumberOfTapsRequired="1" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0" FontFamily="fontello" Text="&#61647;" FontSize="20" VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                            <Label Grid.Column="1" Text="Notificações" VerticalOptions="Center" />
+                            <Label Grid.Column="2" FontFamily="fontello" Text="&#59392;" VerticalOptions="Center" HorizontalOptions="End" TextColor="{StaticResource Gray400Brush}" />
+                        </Grid>
+                    </Border>
+
+                    <Border BackgroundColor="{StaticResource Surface}" Padding="12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAlarmSoundClicked" NumberOfTapsRequired="1" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0" FontFamily="fontello" Text="&#61626;" FontSize="20" VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                            <Label Grid.Column="1" Text="Som do Alarme" VerticalOptions="Center" />
+                            <Label Grid.Column="2" FontFamily="fontello" Text="&#59392;" VerticalOptions="Center" HorizontalOptions="End" TextColor="{StaticResource Gray400Brush}" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <Label Text="Preferências" FontSize="12" TextColor="{StaticResource TextSecondary}" Margin="0,8,0,0" />
+
+                <Border BackgroundColor="{StaticResource Surface}" Padding="12">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0" FontFamily="fontello" Text="&#61627;" FontSize="20" VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                        <Label Grid.Column="1" Text="Modo Escuro" VerticalOptions="Center" />
+                        <Switch x:Name="ThemeSwitch" Grid.Column="2" HorizontalOptions="End" Toggled="OnThemeToggled" />
+                    </Grid>
+                </Border>
+
+                <Label Text="Sobre" FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" Margin="0,20,0,0" />
+                <Label Text="Versão 1.0.0" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>

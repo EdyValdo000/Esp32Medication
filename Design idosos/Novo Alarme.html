@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Alarme</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf') format('truetype');
+        }
+        @font-face {
+            font-family: 'MiSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Medium.ttf') format('truetype');
+        }
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf') format('truetype');
+        }
+
+        :root {
+            --primary-color: #3B82F6;
+            --primary-bg: #EFF6FF;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --text-color: #1F2937;
+            --text-secondary: #6B7280;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --border-radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'MiSans-Regular', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            width: 375px;
+            margin: 0 auto;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--card-bg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-icon {
+            font-size: 24px;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        .header-title {
+            font-family: 'MiSans-Bold', sans-serif;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            color: var(--text-color);
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success-color);
+            border-radius: 50%;
+            display: block;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .card-title {
+            font-family: 'MiSans-Medium', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title i {
+            font-size: 16px;
+            color: var(--primary-color);
+        }
+
+        /* Connection Status */
+        .connection-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .status-text {
+            color: var(--success-color);
+            font-family: 'MiSans-Bold', sans-serif;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .disconnect-btn {
+            background: none;
+            border: 1px solid #E5E7EB;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: 'MiSans-Medium', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .disconnect-btn:hover {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        /* Time Picker */
+        .time-picker-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .time-box {
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            width: 80px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'MiSans-Bold', sans-serif;
+            font-size: 42px;
+            color: var(--text-color);
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .time-colon {
+            font-size: 32px;
+            color: var(--text-secondary);
+            font-weight: bold;
+            margin-top: -8px;
+        }
+
+        .time-label-container {
+            display: flex;
+            justify-content: center;
+            gap: 56px;
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* Compartment Selection */
+        .compartment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .compartment-btn {
+            background-color: var(--bg-color);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .compartment-btn.active {
+            background-color: var(--primary-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .compartment-btn i {
+            font-size: 24px;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+        }
+
+        .compartment-btn.active i {
+            color: var(--primary-color);
+        }
+
+        .compartment-btn span {
+            font-size: 12px;
+            font-family: 'MiSans-Medium', sans-serif;
+        }
+
+        .selection-indicator {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+            background-color: var(--primary-bg);
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .selection-indicator strong {
+            color: var(--primary-color);
+        }
+
+        /* Bottom Buttons */
+        .bottom-actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-bottom: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-family: 'MiSans-Bold', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            transition: transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--text-secondary);
+            border: 1px solid #E5E7EB;
+        }
+
+        /* Decorative Background Elements */
+        .bg-shape {
+            position: absolute;
+            background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .shape-1 {
+            width: 200px;
+            height: 200px;
+            top: -50px;
+            right: -50px;
+            opacity: 0.5;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 100px;
+            left: -50px;
+            opacity: 0.3;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <header class="header">
+        <i class="ri-menu-line header-icon"></i>
+        <h1 class="header-title">NOVO ALARME</h1>
+        <div class="header-status">
+            <i class="ri-plug-line header-icon" style="font-size: 20px;"></i>
+            <span class="status-dot"></span>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Connection Status Card -->
+        <section class="card">
+            <h2 class="card-title">
+                <i class="ri-bluetooth-connect-line"></i>
+                CONECTAR AO DISPOSITIVO
+            </h2>
+            <div class="connection-info">
+                <div class="status-text">
+                    <i class="ri-checkbox-circle-fill"></i>
+                    Conectado
+                </div>
+                <button class="disconnect-btn">DESCONECTAR</button>
+            </div>
+        </section>
+
+        <!-- Time Picker Section -->
+        <section class="card">
+            <h2 class="card-title">
+                <i class="ri-time-line"></i>
+                HORÁRIO
+            </h2>
+            <div class="time-picker-container">
+                <div class="time-box">12</div>
+                <div class="time-colon">:</div>
+                <div class="time-box" style="color: var(--primary-color);">45</div>
+            </div>
+            <div class="time-label-container">
+                <span>Hora</span>
+                <span>Minuto</span>
+            </div>
+        </section>
+
+        <!-- Compartment Selection Section -->
+        <section class="card">
+            <h2 class="card-title">
+                <i class="ri-robot-2-line"></i>
+                COMPARTIMENTO
+            </h2>
+            <div class="compartment-grid">
+                <button class="compartment-btn">
+                    <i class="ri-archive-line"></i>
+                    <span>Comp. 1</span>
+                </button>
+                <button class="compartment-btn active">
+                    <i class="ri-archive-fill"></i>
+                    <span>Comp. 2</span>
+                </button>
+                <button class="compartment-btn">
+                    <i class="ri-archive-line"></i>
+                    <span>Comp. 3</span>
+                </button>
+            </div>
+            <div class="selection-indicator">
+                Compartimento selecionado: <strong>2</strong>
+            </div>
+        </section>
+
+        <!-- Bottom Buttons -->
+        <div class="bottom-actions">
+            <button class="btn btn-primary">SALVAR ALARME</button>
+            <button class="btn btn-secondary">CANCELAR</button>
+        </div>
+    </main>
+</body>
+</html>

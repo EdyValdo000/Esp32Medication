@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.Pages.SplashPage"
+             BackgroundColor="{StaticResource Primary}">
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.6" />
+                <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- Decorative circles -->
+        <Ellipse Fill="{StaticResource PrimaryLight}" Opacity="0.08" WidthRequest="400" HeightRequest="400" HorizontalOptions="Start" VerticalOptions="Start" Margin="-150,-150,0,0" />
+        <Ellipse Fill="{StaticResource Primary}" Opacity="0.06" WidthRequest="300" HeightRequest="300" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,-120,-120" />
+
+        <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="18">
+            <Border BackgroundColor="Transparent" Padding="0">
+                <Grid WidthRequest="120" HeightRequest="120">
+                    <Border x:Name="LogoBox" BackgroundColor="{StaticResource Surface}" Padding="0" HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="120" HeightRequest="120">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28" />
+                        </Border.StrokeShape>
+                        <Label Text="📖" FontSize="56" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Label Text="MediAlarm" FontSize="36" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+            <Label Text="Lembrete de Medicamentos" FontSize="16" TextColor="White" HorizontalOptions="Center" Opacity="0.9" />
+        </VerticalStackLayout>
+
+        <!-- Loader -->
+        <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,40" Spacing="8">
+            <ActivityIndicator IsRunning="True" Color="{StaticResource White}" WidthRequest="24" HeightRequest="24" />
+            <Label x:Name="VersionLabel" Text="v 1.0.0" TextColor="White" HorizontalOptions="Center" Opacity="0.8" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

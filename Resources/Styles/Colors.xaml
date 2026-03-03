@@ -1,0 +1,151 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- CORES PRINCIPAIS DO PROJETO ESP32-MEDICATION -->
+
+    <!-- Primary: Azul principal (botões, ícones ativos) -->
+    <Color x:Key="Primary">#2196F3</Color>
+    <Color x:Key="PrimaryLight">#64B5F6</Color>
+    <Color x:Key="PrimaryDark">#1976D2</Color>
+
+    <!-- Secondary: Verde para estados ON/sucesso -->
+    <Color x:Key="Secondary">#4CAF50</Color>
+    <Color x:Key="SecondaryLight">#81C784</Color>
+    <Color x:Key="SecondaryDark">#388E3C</Color>
+
+    <!-- Danger: Vermelho para OFF/excluir/erro -->
+    <Color x:Key="Danger">#F44336</Color>
+    <Color x:Key="DangerLight">#E57373</Color>
+    <Color x:Key="DangerDark">#D32F2F</Color>
+
+    <!-- Warning: Laranja para alertas/alarmes disparados -->
+    <Color x:Key="Warning">#FF9800</Color>
+
+    <!-- Info: Azul claro para informações -->
+    <Color x:Key="Info">#00BCD4</Color>
+
+    <!-- CORES DE TEXTO -->
+    <Color x:Key="TextPrimary">#1E293B</Color>
+    <!-- Títulos, texto principal -->
+    <Color x:Key="TextSecondary">#64748B</Color>
+    <!-- Subtítulos, texto secundário -->
+    <Color x:Key="TextTertiary">#94A3B8</Color>
+    <!-- Placeholders, texto desabilitado -->
+    <Color x:Key="TextWhite">#FFFFFF</Color>
+    <!-- Texto branco -->
+
+    <!-- CORES DE FUNDO -->
+    <Color x:Key="Background">#F8FAFC</Color>
+    <!-- Fundo principal da app -->
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <!-- Cards, superfícies elevadas -->
+    <Color x:Key="SurfaceVariant">#F1F5F9</Color>
+    <!-- Fundo alternativo, badges -->
+
+    <!-- CORES DE BORDA E DIVISORES -->
+    <Color x:Key="Border">#E2E8F0</Color>
+    <!-- Bordas de inputs, cards -->
+    <Color x:Key="Divider">#F1F5F9</Color>
+    <!-- Linhas divisoras -->
+
+    <!-- CORES DE STATUS DE CONEXÃO -->
+    <Color x:Key="Connected">#4CAF50</Color>
+    <!-- Verde - Conectado -->
+    <Color x:Key="Disconnected">#9E9E9E</Color>
+    <!-- Cinza - Desconectado -->
+    <Color x:Key="Connecting">#FF9800</Color>
+    <!-- Laranja - Conectando -->
+
+    <!-- CORES DOS SERVOS -->
+    <Color x:Key="ServoActive">#4CAF50</Color>
+    <!-- Verde - Servo ativo no alarme -->
+    <Color x:Key="ServoInactive">#E2E8F0</Color>
+    <!-- Cinza - Servo inativo -->
+    <Color x:Key="ServoOpen">#2196F3</Color>
+    <!-- Azul - Servo aberto -->
+    <Color x:Key="ServoClosed">#F44336</Color>
+    <!-- Vermelho - Servo fechado -->
+
+    <!-- GRADIENTS (para uso com LinearGradientBrush) -->
+    <Color x:Key="GradientStart">#2196F3</Color>
+    <Color x:Key="GradientEnd">#64B5F6</Color>
+    <!-- Header azul gradient stops -->
+    <Color x:Key="HeaderGradientStart">#E3F2FD</Color>
+    <Color x:Key="HeaderGradientMid">#BBDEFB</Color>
+    <Color x:Key="HeaderGradientEnd">#E3F2FD</Color>
+    <!-- Avatar gradient -->
+    <Color x:Key="AvatarGradientStart">#2196F3</Color>
+    <Color x:Key="AvatarGradientEnd">#42A5F5</Color>
+    <!-- Top line gradient -->
+    <Color x:Key="TopLineGradientStart">#2196F3</Color>
+    <Color x:Key="TopLineGradientMid">#64B5F6</Color>
+    <Color x:Key="TopLineGradientEnd">#2196F3</Color>
+
+    <!-- CORES DE ALARME -->
+    <Color x:Key="AlarmActive">#2196F3</Color>
+    <!-- Azul - Alarme ativo -->
+    <Color x:Key="AlarmTriggered">#FF9800</Color>
+    <!-- Laranja - Alarme disparado -->
+    <Color x:Key="AlarmInactive">#94A3B8</Color>
+    <!-- Cinza - Alarme inativo -->
+
+    <!-- CORES DE SHADOW/OVERLAY -->
+    <Color x:Key="Overlay">#99000000</Color>
+    <!-- Overlay semi-transparente -->
+    <Color x:Key="Shadow">#1A000000</Color>
+    <!-- Sombra suave -->
+
+    <!-- CORES NEUTRAS -->
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="OffBlack">#1f1f1f</Color>
+
+    <!-- ESCALA DE CINZAS -->
+    <Color x:Key="Gray50">#F8FAFC</Color>
+    <Color x:Key="Gray100">#F1F5F9</Color>
+    <Color x:Key="Gray200">#E2E8F0</Color>
+    <Color x:Key="Gray300">#CBD5E1</Color>
+    <Color x:Key="Gray400">#94A3B8</Color>
+    <Color x:Key="Gray500">#64748B</Color>
+    <Color x:Key="Gray600">#475569</Color>
+    <Color x:Key="Gray700">#334155</Color>
+    <Color x:Key="Gray800">#1E293B</Color>
+    <Color x:Key="Gray900">#0F172A</Color>
+
+    <!-- BRUSHES (SolidColorBrush para cada cor principal) -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
+    <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLight}"/>
+    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDark}"/>
+
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource Info}"/>
+
+    <SolidColorBrush x:Key="ConnectedBrush" Color="{StaticResource Connected}"/>
+    <SolidColorBrush x:Key="DisconnectedBrush" Color="{StaticResource Disconnected}"/>
+
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}"/>
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}"/>
+    <SolidColorBrush x:Key="TextWhiteBrush" Color="{StaticResource TextWhite}"/>
+
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+
+    <!-- Gray Brushes -->
+    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
+    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
+    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
+    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
+    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
+    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
+    <SolidColorBrush x:Key="Gray700Brush" Color="{StaticResource Gray700}"/>
+    <SolidColorBrush x:Key="Gray800Brush" Color="{StaticResource Gray800}"/>
+    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
+
+</ResourceDictionary>

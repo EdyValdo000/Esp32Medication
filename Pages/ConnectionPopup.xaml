@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.Pages.ConnectionPopup"
+             BackgroundColor="Transparent"
+             Padding="0"
+             Title="Alerta de Medicação">
+
+    <Grid>
+        <!-- Overlay -->
+        <BoxView BackgroundColor="{StaticResource Overlay}" />
+
+        <!-- Centered popup card -->
+        <Grid HorizontalOptions="Center" VerticalOptions="Center">
+            <Border BackgroundColor="{StaticResource Surface}"
+                    Padding="32,24"
+                    WidthRequest="310">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+
+                    <!-- Header -->
+                    <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Border BackgroundColor="#FEF2F2"
+                                Padding="0"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="32" />
+                            </Border.StrokeShape>
+                            <Label Text="⏰"
+                                   FontSize="32"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <Label Text="ALERTA DE MEDICAÇÃO!"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               TextColor="#111827"
+                               HorizontalOptions="Center"
+                               CharacterSpacing="1"
+                               />
+                    </VerticalStackLayout>
+
+                    <!-- Time -->
+                    <Label x:Name="TimeLabel"
+                           Text="12:45"
+                           FontAttributes="Bold"
+                           FontSize="48"
+                           TextColor="{StaticResource Primary}"
+                           HorizontalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTimeLabelTapped" NumberOfTapsRequired="1" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <TimePicker x:Name="PopupTimePicker" IsVisible="False" Time="12:45" />
+
+                    <Label Text="Chegou a hora de tomar seu medicamento:"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="FillAndExpand"
+                           HorizontalTextAlignment="Center" />
+
+                    <!-- Compartment badge -->
+                    <Border BackgroundColor="{StaticResource SurfaceVariant}"
+                           Padding="8,4"
+                           HorizontalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="8" />
+                        </Border.StrokeShape>
+                        <Label Text="COMPARTIMENTO 2"
+                               TextColor="{StaticResource Primary}"
+                               FontSize="14"
+                               />
+                    </Border>
+
+                    <!-- Checklist -->
+                    <VerticalStackLayout Spacing="10">
+                        <Grid x:Name="Option1" ColumnDefinitions="Auto, *" Padding="12" ColumnSpacing="12">
+                            <Border x:Name="Checkbox1"
+                                    WidthRequest="20" HeightRequest="20"
+                                    Padding="0"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="Start">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="6" />
+                                </Border.StrokeShape>
+                                <Label x:Name="CheckMark1" Text="✓" TextColor="White" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="False" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Tomei o medicamento" VerticalOptions="Center" FontSize="16" TextColor="#374151" />
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOption1Tapped" NumberOfTapsRequired="1" />
+                            </Grid.GestureRecognizers>
+                        </Grid>
+
+                        <Grid x:Name="Option2" ColumnDefinitions="Auto, *" Padding="12" ColumnSpacing="12">
+                            <Border x:Name="Checkbox2"
+                                    WidthRequest="20" HeightRequest="20"
+                                    Padding="0"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="Start">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="6" />
+                                </Border.StrokeShape>
+                                <Label x:Name="CheckMark2" Text="✓" TextColor="White" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="True" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Não tomei" VerticalOptions="Center" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOption2Tapped" NumberOfTapsRequired="1" />
+                            </Grid.GestureRecognizers>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Confirm Button -->
+                    <Button Text="CONFIRMAR"
+                            BackgroundColor="#3B82F6"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            FontAttributes="Bold"
+                            Clicked="OnConfirmClicked"/>
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+
+</ContentPage>

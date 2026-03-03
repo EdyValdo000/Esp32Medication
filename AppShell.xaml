@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Esp32Medication.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:Esp32Medication"
+    xmlns:pages="clr-namespace:Esp32Medication.Pages"
+    FlyoutBehavior="Disabled">
+
+    <!-- Cabeçalho com ícone -->
+    <Shell.TitleView>
+        <Grid Padding="15">
+            <Label FontFamily="fontello" 
+                   x:Name="ConectionIcon"
+                   Text="&#61630;" 
+                   TextColor="{StaticResource Primary}"
+                   VerticalOptions="Center"
+                   HorizontalOptions="End"
+                   FontSize="24"/>
+            <Label Text="Esp32Medication" 
+                   VerticalOptions="Center"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   TextColor="{StaticResource Primary}"/>
+        </Grid>
+    </Shell.TitleView>
+
+    <!-- Bottom Tab Bar -->
+    <TabBar>
+        <Tab Title="Alarmes"> 
+            <Tab.Icon>
+                <FontImageSource FontFamily="fontello"
+                                 Glyph="&#61645;"
+                                 Color="Black"/>
+            </Tab.Icon>
+            
+            <ShellContent ContentTemplate="{DataTemplate pages:AlarmePage}" />
+        </Tab>
+
+        <Tab Title="Histórico">
+            <Tab.Icon>
+                <FontImageSource FontFamily="fontello"
+                                 Glyph="&#61642;"
+                                 Color="Black"/>
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:HistoryPage}" />
+        </Tab>
+
+        <Tab Title="Configurações">
+            <Tab.Icon>
+                <FontImageSource FontFamily="fontello"
+                                 Glyph="&#61643;"
+                                 Color="Black"/>
+            </Tab.Icon>
+           
+            <ShellContent ContentTemplate="{DataTemplate pages:SettingsPage}" />
+        </Tab>
+    </TabBar>
+
+</Shell>

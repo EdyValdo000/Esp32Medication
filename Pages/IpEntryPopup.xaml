@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.Pages.IpEntryPopup"
+             BackgroundColor="Transparent"
+             Padding="0">
+
+    <Grid>
+        <BoxView BackgroundColor="#80000000" />
+
+        <Grid HorizontalOptions="Center" VerticalOptions="Center">
+            <Border BackgroundColor="{StaticResource Surface}" Padding="20" WidthRequest="320">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Configurar IP do ESP32" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center" />
+                    <Label Text="Endereço IP:" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Entry x:Name="IpEntry" Placeholder="192.168.0.100" Keyboard="Text" />
+
+                    <HorizontalStackLayout Spacing="12" HorizontalOptions="End">
+                        <Button Text="Cancelar" Clicked="OnCancelClicked" BackgroundColor="{StaticResource Surface}" />
+                        <Button Text="Salvar" Clicked="OnSaveClicked" BackgroundColor="{StaticResource Primary}" TextColor="{StaticResource TextWhite}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

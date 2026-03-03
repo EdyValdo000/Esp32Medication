@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=375, initial-scale=1.0">
+    <title>Alarmes App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Medium.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf');
+        }
+
+        :root {
+            --primary-blue: #4A90E2;
+            --secondary-bg: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-primary: #333333;
+            --text-secondary: #888888;
+            --status-active: #4CD964;
+            --status-inactive: #D1D1D6;
+            --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-floating: 0 8px 16px rgba(74, 144, 226, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'MiSans-Regular', sans-serif;
+            background-color: var(--secondary-bg);
+            width: 375px;
+            margin: 0 auto;
+            color: var(--text-primary);
+            position: relative;
+            min-height: 812px; /* Typical mobile height simulation */
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-family: 'MiSans-Bold';
+            font-size: 18px;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-icon {
+            font-size: 24px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--status-active);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Main Content */
+        .container {
+            padding: 20px 16px 100px 16px; /* Bottom padding for nav bar space */
+        }
+
+        .alarm-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .alarm-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .alarm-time {
+            font-family: 'MiSans-Bold';
+            font-size: 32px;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .alarm-detail {
+            font-family: 'MiSans-Medium';
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .alarm-status-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-family: 'MiSans-Medium';
+        }
+
+        .status-badge.active {
+            background-color: rgba(76, 217, 100, 0.1);
+            color: #2E8B40;
+        }
+
+        .status-badge.inactive {
+            background-color: rgba(209, 209, 214, 0.3);
+            color: var(--text-secondary);
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #F0F4F8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .edit-btn:hover {
+            background-color: #E1E9F2;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            margin-left: 12px;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--status-inactive);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        .toggle-active .toggle-slider {
+            background-color: var(--primary-blue);
+        }
+        
+        .toggle-active .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4A90E2, #357ABD);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            box-shadow: var(--shadow-floating);
+            z-index: 90;
+            cursor: pointer;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 375px;
+            background-color: var(--card-bg);
+            height: 70px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            width: 33%;
+        }
+
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-family: 'MiSans-Medium';
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-icon">
+            <i class="ri-menu-line"></i>
+        </div>
+        <div class="header-title">ALARMES</div>
+        <div class="connection-status">
+            <i class="ri-plug-line header-icon" style="font-size: 20px;"></i>
+            <span class="status-dot"></span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Alarm Card 1 -->
+        <div class="alarm-card">
+            <div class="alarm-info">
+                <div class="alarm-time">07:00</div>
+                <div class="alarm-detail">COMPARTIMENTO 1</div>
+                <div class="alarm-status-wrapper">
+                    <span class="status-badge active">Ativo</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <div class="toggle-switch toggle-active">
+                    <span class="toggle-slider"></span>
+                </div>
+                <div class="edit-btn" style="margin-left: 12px;">
+                    <i class="ri-pencil-line"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alarm Card 2 -->
+        <div class="alarm-card">
+            <div class="alarm-info">
+                <div class="alarm-time">08:30</div>
+                <div class="alarm-detail">COMPARTIMENTO 2</div>
+                <div class="alarm-status-wrapper">
+                    <span class="status-badge active">Ativo</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <div class="toggle-switch toggle-active">
+                    <span class="toggle-slider"></span>
+                </div>
+                <div class="edit-btn" style="margin-left: 12px;">
+                    <i class="ri-pencil-line"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alarm Card 3 -->
+        <div class="alarm-card">
+            <div class="alarm-info">
+                <div class="alarm-time" style="color: #999;">12:00</div>
+                <div class="alarm-detail">COMPARTIMENTO 3</div>
+                <div class="alarm-status-wrapper">
+                    <span class="status-badge inactive">Inativo</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <div class="toggle-switch">
+                    <span class="toggle-slider"></span>
+                </div>
+                <div class="edit-btn" style="margin-left: 12px;">
+                    <i class="ri-pencil-line"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alarm Card 4 -->
+        <div class="alarm-card">
+            <div class="alarm-info">
+                <div class="alarm-time" style="color: #999;">18:45</div>
+                <div class="alarm-detail">COMPARTIMENTO 1</div>
+                <div class="alarm-status-wrapper">
+                    <span class="status-badge inactive">Inativo</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <div class="toggle-switch">
+                    <span class="toggle-slider"></span>
+                </div>
+                <div class="edit-btn" style="margin-left: 12px;">
+                    <i class="ri-pencil-line"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alarm Card 5 -->
+        <div class="alarm-card">
+            <div class="alarm-info">
+                <div class="alarm-time">22:00</div>
+                <div class="alarm-detail">COMPARTIMENTO 4</div>
+                <div class="alarm-status-wrapper">
+                    <span class="status-badge active">Ativo</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <div class="toggle-switch toggle-active">
+                    <span class="toggle-slider"></span>
+                </div>
+                <div class="edit-btn" style="margin-left: 12px;">
+                    <i class="ri-pencil-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab">
+        <i class="ri-add-line"></i>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item active">
+            <i class="ri-alarm-line nav-icon"></i>
+            <span class="nav-label">Alarmes</span>
+        </div>
+        <div class="nav-item">
+            <i class="ri-bar-chart-line nav-icon"></i>
+            <span class="nav-label">Histórico</span>
+        </div>
+        <div class="nav-item">
+            <i class="ri-settings-4-line nav-icon"></i>
+            <span class="nav-label">Configurações</span>
+        </div>
+    </nav>
+
+</body>
+</html>

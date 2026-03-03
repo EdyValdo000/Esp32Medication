@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Esp32Medication.Pages.NewAlarmPage"
+             Title="Novo Alarme"
+             BackgroundColor="{StaticResource Background}">
+
+    <Grid>
+        <!-- Overlay para quando estiver desconectado (opcional) -->
+        <Border x:Name="Overlay"
+                BackgroundColor="#99000000"
+                IsVisible="False"
+                StrokeThickness="0"
+                HorizontalOptions="Fill"
+                VerticalOptions="Fill"/>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <!-- Header com status de conexão -->
+                <Grid ColumnDefinitions="*,Auto" Padding="0,0,0,8">
+                    <Label Text="NOVO ALARME" 
+                           FontFamily="MiSans-Bold"
+                           FontSize="20" 
+                           TextColor="{StaticResource TextPrimary}" 
+                           HorizontalOptions="Start" />
+
+                    <Border Grid.Column="1"
+                            BackgroundColor="{StaticResource SurfaceVariant}"
+                            Padding="8,4"
+                            StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16"/>
+                        </Border.StrokeShape>
+                        <HorizontalStackLayout Spacing="6">
+                            <Label x:Name="ConnectionStatusText"
+                                   Text="Conectado"
+                                   FontSize="12"
+                                   FontFamily="MiSans-Medium"
+                                   TextColor="{StaticResource Secondary}"
+                                   VerticalOptions="Center"/>
+                            <Border x:Name="ConnectionStatusDot"
+                                    WidthRequest="8"
+                                    HeightRequest="8"
+                                    BackgroundColor="{StaticResource Secondary}"
+                                    StrokeThickness="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="4"/>
+                                </Border.StrokeShape>
+                            </Border>
+                        </HorizontalStackLayout>
+                    </Border>
+                </Grid>
+               
+                <!-- Card de Horário -->
+                <Border BackgroundColor="{StaticResource Surface}"
+                        StrokeThickness="0"
+                        Padding="16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="HORÁRIO" 
+                               FontSize="11"
+                               FontFamily="MiSans-Medium"
+                               TextColor="{StaticResource TextSecondary}" />
+
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                            <!-- Hora -->
+                            <Border x:Name="HourBox"
+                                    BackgroundColor="{StaticResource Background}"
+                                    WidthRequest="90"
+                                    HeightRequest="100"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnHourBoxTapped"/>
+                                </Border.GestureRecognizers>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12"/>
+                                </Border.StrokeShape>
+                                <Label x:Name="HourLabel"
+                                       Text="08"
+                                       FontFamily="MiSans-Bold"
+                                       FontSize="48"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource TextPrimary}"/>
+                            </Border>
+
+                            <Label Text=":" 
+                                   FontSize="36" 
+                                   TextColor="{StaticResource TextSecondary}" 
+                                   VerticalOptions="Center"/>
+
+                            <!-- Minuto -->
+                            <Border x:Name="MinuteBox"
+                                    BackgroundColor="{StaticResource Background}"
+                                    WidthRequest="90"
+                                    HeightRequest="100"
+                                    StrokeThickness="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMinuteBoxTapped"/>
+                                </Border.GestureRecognizers>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12"/>
+                                </Border.StrokeShape>
+                                <Label x:Name="MinuteLabel"
+                                       Text="30"
+                                       FontFamily="MiSans-Bold"
+                                       FontSize="48"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource TextPrimary}"/>
+                            </Border>
+                        </HorizontalStackLayout>
+
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="80">
+                            <Label Text="Hora" 
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="Minuto" 
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                        </HorizontalStackLayout>
+
+                        <!-- Active switch removed -->
+
+                        <!-- TimePicker oculto para manter funcionalidade -->
+                        <TimePicker x:Name="TimePicker"
+                                    IsVisible="False"
+                                    Time="08:30"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Card de Compartimentos -->
+                <Border BackgroundColor="{StaticResource Surface}"
+                        StrokeThickness="0"
+                        Padding="16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="COMPARTIMENTOS" 
+                               FontSize="11"
+                               FontFamily="MiSans-Medium"
+                               TextColor="{StaticResource TextSecondary}" />
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                            <!-- Compartimento 1 -->
+                            <Border x:Name="Comp1Btn"
+                                    Grid.Column="0"
+                                    ClassId="1"
+                                    BackgroundColor="{StaticResource Background}"
+                                    StrokeThickness="0"
+                                    Padding="12,16">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCompartmentTapped"
+                                                          CommandParameter="1"/>
+                                </Border.GestureRecognizers>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12"/>
+                                </Border.StrokeShape>
+
+                                <VerticalStackLayout Spacing="8"
+                                                     HorizontalOptions="Center">
+                                    <Label x:Name="Comp1Icon"
+                                           Text="📦"
+                                           FontSize="28"
+                                           HorizontalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                    <Label x:Name="Comp1Label"
+                                           Text="Comp. 1"
+                                           FontSize="13"
+                                           FontFamily="MiSans-Medium"
+                                           HorizontalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Compartimento 2 -->
+                            <Border x:Name="Comp2Btn"
+                                    ClassId="2"
+                                    Grid.Column="1"
+                                    BackgroundColor="{StaticResource Background}"
+                                    StrokeThickness="0"
+                                    Padding="12,16">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCompartmentTapped"
+                                                          CommandParameter="2"/>
+                                </Border.GestureRecognizers>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12"/>
+                                </Border.StrokeShape>
+
+                                <VerticalStackLayout Spacing="8"
+                                                     HorizontalOptions="Center">
+                                    <Label x:Name="Comp2Icon"
+                                           Text="📦"
+                                           FontSize="28"
+                                           HorizontalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                    <Label x:Name="Comp2Label"
+                                           Text="Comp. 2"
+                                           FontSize="13"
+                                           FontFamily="MiSans-Medium"
+                                           HorizontalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Compartimento 3 -->
+                            <Border x:Name="Comp3Btn"
+                                    ClassId="3"
+                                    Grid.Column="2"
+                                    BackgroundColor="{StaticResource Background}"
+                                    StrokeThickness="0"
+                                    Padding="12,16">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCompartmentTapped"
+                                                          CommandParameter="3"/>
+                                </Border.GestureRecognizers>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12"/>
+                                </Border.StrokeShape>
+
+                                <VerticalStackLayout Spacing="8"
+                                                     HorizontalOptions="Center">
+                                    <Label x:Name="Comp3Icon"
+                                           Text="📦"
+                                           FontSize="28"
+                                           HorizontalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                    <Label x:Name="Comp3Label"
+                                           Text="Comp. 3"
+                                           FontSize="13"
+                                           FontFamily="MiSans-Medium"
+                                           HorizontalOptions="Center"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <!-- Indicador de seleção -->
+                        <Border BackgroundColor="{StaticResource SurfaceVariant}"
+                                StrokeThickness="0"
+                                Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="8"/>
+                            </Border.StrokeShape>
+                            <Label x:Name="SelectionIndicator"
+                                   Text="Nenhum compartimento selecionado"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                        </Border>
+
+                        <!-- Entry oculto para manter compatibilidade -->
+                        <Entry x:Name="CompartmentEntry"
+                               IsVisible="False"
+                               Text=""/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Botões de Ação -->
+                <VerticalStackLayout Spacing="12" Padding="0,8,0,20">
+                    <Border x:Name="SaveButton"
+                            BackgroundColor="{StaticResource Primary}"
+                            Padding="16">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSaveTapped"/>
+                        </Border.GestureRecognizers>
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+                        <Label Text="SALVAR ALARME"
+                               FontFamily="MiSans-Bold"
+                               FontSize="15"
+                               HorizontalOptions="Center"
+                               TextColor="{StaticResource TextWhite}"/>
+                    </Border>
+
+                    <Border x:Name="CancelButton"
+                            BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Border}"
+                            StrokeThickness="1"
+                            Padding="16">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCancelTapped"/>
+                        </Border.GestureRecognizers>
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+                        <Label Text="CANCELAR"
+                               FontFamily="MiSans-Medium"
+                               FontSize="15"
+                               HorizontalOptions="Center"
+                               TextColor="{StaticResource TextSecondary}"/>
+                    </Border>
+
+                    <Border x:Name="DeleteButton"
+                            BackgroundColor="{StaticResource Danger}"
+                            Padding="16"
+                            IsVisible="False">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDeleteTapped"/>
+                        </Border.GestureRecognizers>
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+                        <Label Text="EXCLUIR ALARME"
+                               FontFamily="MiSans-Bold"
+                               FontSize="15"
+                               HorizontalOptions="Center"
+                               TextColor="{StaticResource TextWhite}"/>
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
