@@ -2,14 +2,16 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Esp32Medication.Pages.SettingsPage"
-             Title="Configurações">
+             Title="Configurações"
+             BackgroundColor="{StaticResource Background}">
 
     <Grid BackgroundColor="{StaticResource Background}">
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="12">
+
                 <Label Text="Geral" FontSize="12" TextColor="{StaticResource TextSecondary}" />
 
-                <!-- Cards -->
+                <!-- Cards existentes -->
                 <VerticalStackLayout Spacing="8">
                     <Border BackgroundColor="{StaticResource Surface}" Padding="12">
                         <Border.StrokeShape>
@@ -54,7 +56,110 @@
                     </Border>
                 </VerticalStackLayout>
 
-                <Label Text="Preferências" FontSize="12" TextColor="{StaticResource TextSecondary}" Margin="0,8,0,0" />
+                <!-- Seção: Comandos do Sistema -->
+                <Label Text="Comandos do Sistema" FontSize="12" TextColor="{StaticResource TextSecondary}" Margin="0,16,0,0" />
+
+                <!-- Card: Atualizar Data/Hora -->
+                <Border BackgroundColor="{StaticResource Surface}" Padding="16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Atualizar Data/Hora" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Formato: DD/MM/AAAA/HH:MM" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        <HorizontalStackLayout Spacing="12">
+                            <Entry x:Name="DateEntry" 
+                                   Placeholder="11/04/2026/14:30" 
+                                   Text="11/04/2026/14:30" 
+                                   HorizontalOptions="FillAndExpand"
+                                   BackgroundColor="{StaticResource SurfaceVariant}"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextSecondary}" />
+                            <Button Text="Enviar" 
+                                    Clicked="SendDateTimeCommand" 
+                                    HorizontalOptions="End" 
+                                    WidthRequest="80"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="White" />
+                        </HorizontalStackLayout>
+                        <Label x:Name="DateTimeStatusLabel" Text="" FontSize="11" TextColor="{StaticResource TextSecondary}" IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Card: Controlar Servos -->
+                <Border BackgroundColor="{StaticResource Surface}" Padding="16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Controlar Servos" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Comando: S1:180*, S2:90*, S3:0*" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button x:Name="Servo1Btn" 
+                                    Text="Servo 1 (0°)" 
+                                    Clicked="OnServo1Clicked" 
+                                    BackgroundColor="{StaticResource Primary}"
+                                    FontSize="10"/>
+                            <Button x:Name="Servo2Btn" 
+                                    Text="Servo 2 (90°)"
+                                    Clicked="OnServo2Clicked" 
+                                    Grid.Column="1"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    FontSize="10"/>
+                            <Button x:Name="Servo3Btn" 
+                                    Text="Servo 3 (0°)"
+                                    Clicked="OnServo3Clicked" 
+                                    Grid.Column="2" 
+                                    BackgroundColor="{StaticResource Primary}"
+                                    FontSize="10"/>
+                        </Grid>
+                        <Label x:Name="ServoStatusLabel" Text="" FontSize="11" TextColor="{StaticResource TextSecondary}" IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Card: Simulação de Tempo -->
+                <Border BackgroundColor="{StaticResource Surface}" Padding="16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Simulação de Tempo" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Acelera ou desacelera o tempo para testes" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto">
+                            <Label Grid.Row="0" Grid.Column="0" Text="Velocidade:" FontSize="12" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
+                            <Entry x:Name="SpeedEntry" 
+                                   Grid.Row="0" 
+                                   Grid.Column="1" 
+                                   Placeholder="1.0" 
+                                   Text="2.0" 
+                                   Keyboard="Numeric"
+                                   BackgroundColor="{StaticResource SurfaceVariant}"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   PlaceholderColor="{StaticResource TextSecondary}" />
+
+                            <Button x:Name="SetSpeedBtn" 
+                                    Grid.Row="1" 
+                                    Grid.Column="0" 
+                                    Text="Aplicar Velocidade" 
+                                    Clicked="OnSetSpeedClicked"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="White" />
+                            <Button x:Name="ResetTimeBtn" 
+                                    Grid.Row="1" 
+                                    Grid.Column="1" 
+                                    Text="Resetar Tempo (TR*)" 
+                                    Clicked="OnResetTimeClicked"
+                                    BackgroundColor="{StaticResource SurfaceVariant}"
+                                    TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
+
+                        <Label x:Name="SimulationStatusLabel" Text="" FontSize="11" TextColor="{StaticResource TextSecondary}" IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Seção: Preferências -->
+                <Label Text="Preferências" FontSize="12" TextColor="{StaticResource TextSecondary}" Margin="0,16,0,0" />
 
                 <Border BackgroundColor="{StaticResource Surface}" Padding="12">
                     <Border.StrokeShape>
@@ -67,7 +172,7 @@
                     </Grid>
                 </Border>
 
-                <!-- Botão de Perigo -->
+                <!-- Seção: Zona de Perigo -->
                 <Label Text="Zona de Perigo" FontSize="12" TextColor="{StaticResource Danger}" Margin="0,16,0,0" />
 
                 <Border BackgroundColor="{StaticResource Surface}" Padding="12">
@@ -84,7 +189,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Depois do botão de eliminar alarmes -->
                 <Border BackgroundColor="{StaticResource Surface}" Padding="12" Margin="0,4,0,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />

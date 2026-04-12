@@ -60,6 +60,23 @@ public static class AlarmService
         return result;
     }
 
+    public static async Task<string?> SendRawCommandAsync(string command)
+    {
+        if (_connection?.IsConnected != true)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _connection.SendAndReceiveAsync(command);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Erro ao enviar comando: {ex.Message}");
+            return null;
+        }
+    }
     public static void Disconnect()
     {
         _connection?.Disconnect();
