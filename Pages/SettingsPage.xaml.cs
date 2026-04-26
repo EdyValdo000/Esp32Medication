@@ -5,15 +5,22 @@ namespace Esp32Medication.Pages;
 public partial class SettingsPage : ContentPage
 {
     const string ThemePrefKey = "AppTheme";
+    private Dictionary<int, string> _compartmentNames = new();
+
+    // Variáveis para armazenar os ângulos atuais
+    private int _comp1Angle = 0;
+    private int _comp2Angle = 83;  // Ângulo padrão para parado
+    private int _comp3Angle = 0;
 
     public SettingsPage()
     {
         InitializeComponent();
         LoadThemePreference();
+        CarregarNomesCompartimentos();
 
         // Esconder labels de status inicialmente
         DateTimeStatusLabel.IsVisible = false;
-        ServoStatusLabel.IsVisible = false;
+        CompartmentStatusLabel.IsVisible = false;
         SimulationStatusLabel.IsVisible = false;
         DateEntry.Text = DateTime.Now.ToString("dd/MM/yyyy/HH:mm");
     }
@@ -36,6 +43,51 @@ public partial class SettingsPage : ContentPage
             ThemeSwitch.IsToggled = Application.Current!.RequestedTheme == AppTheme.Dark;
             Application.Current.UserAppTheme = AppTheme.Unspecified;
         }
+    }
+
+    private void CarregarNomesCompartimentos()
+    {
+        // Carregar nomes salvos dos compartimentos
+        for (int i = 1; i <= 3; i++)
+        {
+            string savedName = Preferences.Get($"CompartmentName_{i}", $"Comp. {i}");
+            _compartmentNames[i] = savedName;
+        }
+
+        // Atualizar textos dos botões com os nomes personalizados
+        AtualizarTextosBotoes();
+    }
+
+    private void AtualizarTextosBotoes()
+    {
+        // Atualizar textos dos botões com os nomes personalizados, mantendo o estado atual
+        AtualizarBotaoCompartimento1();
+        AtualizarBotaoCompartimento2();
+        AtualizarBotaoCompartimento3();
+    }
+
+    private void AtualizarBotaoCompartimento1()
+    {
+        bool isOpen = _comp1Angle == 100;
+        Comp1Btn.Text = isOpen ? $"{_compartmentNames[1]} (Aberto)" : $"{_compartmentNames[1]} (Fechado)";
+        Comp1AngleLabel.Text = $"Ângulo: {_comp1Angle}°";
+    }
+
+    private void AtualizarBotaoCompartimento2()
+    {
+        bool isRunning = _comp2Angle == 105;
+        if (isRunning)
+            Comp2Btn.Text = $"{_compartmentNames[2]} (Girando)";
+        else
+            Comp2Btn.Text = $"{_compartmentNames[2]} (Parado)";
+        Comp2AngleLabel.Text = $"Ângulo: {_comp2Angle}°";
+    }
+
+    private void AtualizarBotaoCompartimento3()
+    {
+        bool isOpen = _comp3Angle == 100;
+        Comp3Btn.Text = isOpen ? $"{_compartmentNames[3]} (Aberto)" : $"{_compartmentNames[3]} (Fechado)";
+        Comp3AngleLabel.Text = $"Ângulo: {_comp3Angle}°";
     }
 
     private void OnThemeToggled(object sender, ToggledEventArgs e)
@@ -113,80 +165,82 @@ public partial class SettingsPage : ContentPage
         }
     }
 
-    // ==================== COMANDOS DOS SERVOS ====================
-    private async void OnServo1Clicked(object sender, EventArgs e)
+    // ==================== COMANDOS DOS COMPARTIMENTOS (antigos servos) ====================
+    private async void OnCompartment1Clicked(object sender, EventArgs e)
     {
         if (!AlarmService.IsConnected)
         {
-            await ShowStatusMessage(ServoStatusLabel, "ERRO: Dispositivo não conectado!", true);
-            return;
-        }
-
-        // Alternar entre 0° e 90°
-        bool isOpen = Servo1Btn.Text?.Contains("100") ?? false;
-        int angulo = isOpen ? 0 : 100;
-
-        bool result = await AlarmService.ControlServoAsync(1, angulo);
-        if (result)
-        {
-            Servo1Btn.Text = angulo == 100 ? "Servo 1 (100°)" : "Servo 1 (0°)";
-            await ShowStatusMessage(ServoStatusLabel, $"✓ Servo 1 movido para {angulo}°");
-        }
-        else
-        {
-            await ShowStatusMessage(ServoStatusLabel, "ERRO: Falha ao controlar servo 1", true);
-        }
-    }
-
-    private async void OnServo2Clicked(object sender, EventArgs e)
-    {
-        if (!AlarmService.IsConnected)
-        {
-            await ShowStatusMessage(ServoStatusLabel, "ERRO: Dispositivo não conectado!", true);
-            return;
-        }
-
-        // Servo 2 (contínuo) - alternar entre 83° e 105°
-        // 83°: Gira num sentido
-        // 105°: Gira no sentido oposto
-        int anguloMax = 105, anguloMin = 83;
-        bool isOpen = Servo2Btn.Text?.Contains($"{anguloMax}°") ?? false;
-        int angulo = isOpen ? anguloMin : anguloMax;
-
-        bool result = await AlarmService.ControlServoAsync(2, angulo);
-        if (result)
-        {
-            Servo2Btn.Text = angulo == anguloMax ? $"Servo 2 ({anguloMax}°)" : $"Servo 2 ({anguloMin}°)";
-            string msg = angulo == anguloMax ? "Servo 2 girando sentido A" : "Servo 2 girando sentido B";
-            await ShowStatusMessage(ServoStatusLabel, $"✓ {msg} (gira por 150ms)");
-        }
-        else
-        {
-            await ShowStatusMessage(ServoStatusLabel, "ERRO: Falha ao controlar servo 2", true);
-        }
-    }
-
-    private async void OnServo3Clicked(object sender, EventArgs e)
-    {
-        if (!AlarmService.IsConnected)
-        {
-            await ShowStatusMessage(ServoStatusLabel, "ERRO: Dispositivo não conectado!", true);
+            await ShowStatusMessage(CompartmentStatusLabel, "ERRO: Dispositivo não conectado!", true);
             return;
         }
 
         // Alternar entre 0° e 100°
-        bool isOpen = Servo3Btn.Text?.Contains("100") ?? false;
-        int angulo = isOpen ? 0 : 100;
+        int novoAngulo = _comp1Angle == 100 ? 0 : 100;
 
-        bool result = await AlarmService.ControlServoAsync(3, angulo);
+        bool result = await AlarmService.ControlServoAsync(1, novoAngulo);
         if (result)
         {
-            Servo3Btn.Text = angulo == 100 ? "Servo 3 (100°)" : "Servo 3 (0°)";
-            await ShowStatusMessage(ServoStatusLabel, $"✓ Servo 3 movido para {angulo}°");
+            _comp1Angle = novoAngulo;
+            AtualizarBotaoCompartimento1();
+
+            string acao = novoAngulo == 100 ? "aberto" : "fechado";
+            await ShowStatusMessage(CompartmentStatusLabel, $"✓ {_compartmentNames[1]} {acao} (ângulo: {novoAngulo}°)");
         }
         else
         {
-            await ShowStatusMessage(ServoStatusLabel, "ERRO: Falha ao controlar servo 3", true);
+            await ShowStatusMessage(CompartmentStatusLabel, $"ERRO: Falha ao controlar {_compartmentNames[1]}", true);
+        }
+    }
+
+    private async void OnCompartment2Clicked(object sender, EventArgs e)
+    {
+        if (!AlarmService.IsConnected)
+        {
+            await ShowStatusMessage(CompartmentStatusLabel, "ERRO: Dispositivo não conectado!", true);
+            return;
+        }
+
+        // Compartimento 2 (servo contínuo) - alternar entre 83° (parado) e 105° (girando)
+        int novoAngulo = _comp2Angle == 105 ? 83 : 105;
+
+        bool result = await AlarmService.ControlServoAsync(2, novoAngulo);
+        if (result)
+        {
+            _comp2Angle = novoAngulo;
+            AtualizarBotaoCompartimento2();
+
+            string acao = novoAngulo == 105 ? "girando" : "parado";
+            await ShowStatusMessage(CompartmentStatusLabel, $"✓ {_compartmentNames[2]} {acao} (ângulo: {novoAngulo}°)");
+        }
+        else
+        {
+            await ShowStatusMessage(CompartmentStatusLabel, $"ERRO: Falha ao controlar {_compartmentNames[2]}", true);
+        }
+    }
+
+    private async void OnCompartment3Clicked(object sender, EventArgs e)
+    {
+        if (!AlarmService.IsConnected)
+        {
+            await ShowStatusMessage(CompartmentStatusLabel, "ERRO: Dispositivo não conectado!", true);
+            return;
+        }
+
+        // Alternar entre 0° e 100°
+        int novoAngulo = _comp3Angle == 100 ? 0 : 100;
+
+        bool result = await AlarmService.ControlServoAsync(3, novoAngulo);
+        if (result)
+        {
+            _comp3Angle = novoAngulo;
+            AtualizarBotaoCompartimento3();
+
+            string acao = novoAngulo == 100 ? "aberto" : "fechado";
+            await ShowStatusMessage(CompartmentStatusLabel, $"✓ {_compartmentNames[3]} {acao} (ângulo: {novoAngulo}°)");
+        }
+        else
+        {
+            await ShowStatusMessage(CompartmentStatusLabel, $"ERRO: Falha ao controlar {_compartmentNames[3]}", true);
         }
     }
 

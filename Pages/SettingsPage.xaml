@@ -86,37 +86,66 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Card: Controlar Servos -->
+                <!-- Card: Controlar Compartimentos (antigo Controlar Servos) -->
                 <Border BackgroundColor="{StaticResource Surface}" Padding="16">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="Controlar Servos" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
-                        <Label Text="Comando: S1:180*, S2:90*, S3:0*" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <Button x:Name="Servo1Btn" 
-                                    Text="Servo 1 (0°)" 
-                                    Clicked="OnServo1Clicked" 
-                                    BackgroundColor="{StaticResource Primary}"
-                                    FontSize="10"/>
-                            <Button x:Name="Servo2Btn" 
-                                    Text="Servo 2 (90°)"
-                                    Clicked="OnServo2Clicked" 
-                                    Grid.Column="1"
-                                    BackgroundColor="{StaticResource Primary}"
-                                    FontSize="10"/>
-                            <Button x:Name="Servo3Btn" 
-                                    Text="Servo 3 (0°)"
-                                    Clicked="OnServo3Clicked" 
-                                    Grid.Column="2" 
-                                    BackgroundColor="{StaticResource Primary}"
-                                    FontSize="10"/>
+                        <Label Text="Controlar Compartimentos" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Abrir/Fechar compartimentos manualmente" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                            <!-- Compartimento 1 -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="4">
+                                <Label x:Name="Comp1AngleLabel" 
+                       Text="Ângulo: 0°" 
+                       FontSize="10" 
+                       HorizontalOptions="Center"
+                       TextColor="{StaticResource TextSecondary}" />
+                                <Button x:Name="Comp1Btn" 
+                        Text="Compartimento 1 (Fechado)" 
+                        Clicked="OnCompartment1Clicked" 
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontSize="10"/>
+                            </VerticalStackLayout>
+
+                            <!-- Compartimento 2 -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4">
+                                <Label x:Name="Comp2AngleLabel" 
+                       Text="Ângulo: 83°" 
+                       FontSize="10" 
+                       HorizontalOptions="Center"
+                       TextColor="{StaticResource TextSecondary}" />
+                                <Button x:Name="Comp2Btn" 
+                        Text="Compartimento 2 (Parado)"
+                        Clicked="OnCompartment2Clicked" 
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontSize="10"/>
+                            </VerticalStackLayout>
+
+                            <!-- Compartimento 3 -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="2" Spacing="4">
+                                <Label x:Name="Comp3AngleLabel" 
+                       Text="Ângulo: 0°" 
+                       FontSize="10" 
+                       HorizontalOptions="Center"
+                       TextColor="{StaticResource TextSecondary}" />
+                                <Button x:Name="Comp3Btn" 
+                        Text="Compartimento 3 (Fechado)"
+                        Clicked="OnCompartment3Clicked" 
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontSize="10"/>
+                            </VerticalStackLayout>
                         </Grid>
-                        <Label x:Name="ServoStatusLabel" Text="" FontSize="11" TextColor="{StaticResource TextSecondary}" IsVisible="False" />
+
+                        <Label x:Name="CompartmentStatusLabel" Text="" FontSize="11" TextColor="{StaticResource TextSecondary}" IsVisible="False" />
                     </VerticalStackLayout>
                 </Border>
-
+                
                 <!-- Card: Simulação de Tempo -->
                 <Border BackgroundColor="{StaticResource Surface}" Padding="16">
                     <Border.StrokeShape>
