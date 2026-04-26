@@ -51,7 +51,7 @@
                         </HorizontalStackLayout>
                     </Border>
                 </Grid>
-               
+
                 <!-- Card de Horário -->
                 <Border BackgroundColor="{StaticResource Surface}"
                         StrokeThickness="0"
@@ -124,8 +124,6 @@
                                    TextColor="{StaticResource TextSecondary}"/>
                         </HorizontalStackLayout>
 
-                        <!-- Active switch removed -->
-
                         <!-- TimePicker oculto para manter funcionalidade -->
                         <TimePicker x:Name="TimePicker"
                                     IsVisible="False"
@@ -175,7 +173,12 @@
                                            FontSize="13"
                                            FontFamily="MiSans-Medium"
                                            HorizontalOptions="Center"
-                                           TextColor="{StaticResource TextSecondary}"/>
+                                           TextColor="{StaticResource TextSecondary}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnCompartmentLabelTapped"
+                                                                  CommandParameter="1"/>
+                                        </Label.GestureRecognizers>
+                                    </Label>
                                 </VerticalStackLayout>
                             </Border>
 
@@ -206,7 +209,12 @@
                                            FontSize="13"
                                            FontFamily="MiSans-Medium"
                                            HorizontalOptions="Center"
-                                           TextColor="{StaticResource TextSecondary}"/>
+                                           TextColor="{StaticResource TextSecondary}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnCompartmentLabelTapped"
+                                                                  CommandParameter="2"/>
+                                        </Label.GestureRecognizers>
+                                    </Label>
                                 </VerticalStackLayout>
                             </Border>
 
@@ -237,7 +245,12 @@
                                            FontSize="13"
                                            FontFamily="MiSans-Medium"
                                            HorizontalOptions="Center"
-                                           TextColor="{StaticResource TextSecondary}"/>
+                                           TextColor="{StaticResource TextSecondary}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnCompartmentLabelTapped"
+                                                                  CommandParameter="3"/>
+                                        </Label.GestureRecognizers>
+                                    </Label>
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>

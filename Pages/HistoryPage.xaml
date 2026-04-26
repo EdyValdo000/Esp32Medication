@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Esp32Medication.Pages"
              x:Class="Esp32Medication.Pages.HistoryPage"
              Title="Histórico">
 
@@ -17,7 +18,7 @@
                         <RoundRectangle CornerRadius="60" />
                     </Border.StrokeShape>
                     <Grid>
-                        <Border WidthRequest="80" HeightRequest="80" BackgroundColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Border x:Name="InnerCircle" WidthRequest="80" HeightRequest="80" BackgroundColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="40" />
                             </Border.StrokeShape>
@@ -33,13 +34,12 @@
                 </VerticalStackLayout>
             </HorizontalStackLayout>
         </Border>
-        
+
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="20" Spacing="16">
-                <!-- History list driven by CollectionView -->
                 <CollectionView x:Name="HistoryCollection" ItemsLayout="VerticalList" BackgroundColor="Transparent">
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="local:HistoryItemDisplay">
                             <Border BackgroundColor="{StaticResource Surface}" Padding="12" Margin="0,6,0,6">
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="12" />
@@ -49,20 +49,18 @@
                                         <Label Text="{Binding Compartment}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
                                         <Label Text="{Binding Times}" FontAttributes="Bold" FontSize="20" />
                                     </VerticalStackLayout>
-                            <Label FontFamily="fontello" FontSize="20" HorizontalOptions="EndAndExpand" VerticalOptions="Center">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="True">
-                                        <!-- check icon (code from config_fontello.json: 59399) -->
-                                        <Setter Property="Text" Value="&#59399;" />
-                                        <Setter Property="TextColor" Value="{StaticResource ServoActive}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="False">
-                                        <!-- attention icon (code 59400) -->
-                                        <Setter Property="Text" Value="&#61629;" />
-                                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                                    <Label FontFamily="fontello" FontSize="20" HorizontalOptions="EndAndExpand" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="True">
+                                                <Setter Property="Text" Value="&#59399;" />
+                                                <Setter Property="TextColor" Value="{StaticResource ServoActive}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="False">
+                                                <Setter Property="Text" Value="&#61629;" />
+                                                <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
                                 </HorizontalStackLayout>
                             </Border>
                         </DataTemplate>
@@ -70,6 +68,7 @@
                 </CollectionView>
             </VerticalStackLayout>
         </ScrollView>
+
         <!-- Botão flutuante de atualizar -->
         <Button x:Name="RefreshButton" 
                 Text="↻" 
@@ -91,5 +90,4 @@
             </Button.Background>
         </Button>
     </Grid>
-
 </ContentPage>

@@ -1,5 +1,7 @@
 using Esp32Medication.Models;
 using Esp32Medication.Services;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace Esp32Medication.Pages;
 
@@ -7,6 +9,12 @@ public partial class NewAlarmPage : ContentPage
 {
     private Alarm? _editingAlarm;
     private HashSet<int> _selectedCompartments = new();
+    private Dictionary<int, string> _compartmentNames = new()
+    {
+        { 1, "Comp. 1" },
+        { 2, "Comp. 2" },
+        { 3, "Comp. 3" }
+    };
 
     public NewAlarmPage(Alarm? alarm = null)
     {
@@ -17,12 +25,15 @@ public partial class NewAlarmPage : ContentPage
         // Configurar título
         Title = alarm == null ? "Novo Alarme" : "Editar Alarme";
 
+        // Carregar nomes salvos dos compartimentos
+        LoadCompartmentNames();
+
         if (alarm != null)
         {
             // Carregar dados do alarme existente
             TimePicker.Time = alarm.Time;
 
-            // Processar compartimentos
+            // Processar compartimentos - ainda usa números (1,2,3)
             if (!string.IsNullOrWhiteSpace(alarm.Compartment))
             {
                 var parts = alarm.Compartment.Split(',');
@@ -70,6 +81,22 @@ public partial class NewAlarmPage : ContentPage
         MainThread.BeginInvokeOnMainThread(UpdateConnectionStatus);
     }
 
+    private void LoadCompartmentNames()
+    {
+        // Carregar nomes salvos das preferências
+        for (int i = 1; i <= 3; i++)
+        {
+            string savedName = Preferences.Get($"CompartmentName_{i}", $"Comp. {i}");
+            _compartmentNames[i] = savedName;
+        }
+    }
+
+    private void SaveCompartmentName(int compartment, string name)
+    {
+        _compartmentNames[compartment] = name;
+        Preferences.Set($"CompartmentName_{compartment}", name);
+    }
+
     private void UpdateTimeDisplay()
     {
         if (TimePicker.Time.HasValue)
@@ -82,22 +109,29 @@ public partial class NewAlarmPage : ContentPage
 
     private void UpdateCompartmentSelection()
     {
-        // Atualizar texto do indicador
+        // Atualizar textos dos labels com nomes personalizados
+        Comp1Label.Text = _compartmentNames[1];
+        Comp2Label.Text = _compartmentNames[2];
+        Comp3Label.Text = _compartmentNames[3];
+
+        // Atualizar texto do indicador com nomes personalizados
         if (_selectedCompartments.Count == 0)
         {
             SelectionIndicator.Text = "Nenhum compartimento selecionado";
         }
         else if (_selectedCompartments.Count == 1)
         {
-            SelectionIndicator.Text = $"Compartimento selecionado: {_selectedCompartments.First()}";
+            int comp = _selectedCompartments.First();
+            SelectionIndicator.Text = $"Compartimento selecionado: {_compartmentNames[comp]}";
         }
         else
         {
-            var comps = string.Join(", ", _selectedCompartments.OrderBy(c => c));
+            var comps = string.Join(", ", _selectedCompartments.OrderBy(c => c).Select(c => _compartmentNames[c]));
             SelectionIndicator.Text = $"Compartimentos selecionados: {comps}";
         }
 
-        // Atualizar Entry oculto
+        // O Entry oculto continua guardando os números (1,2,3) separados por vírgula
+        // Isso é o que vai ser enviado para o ESP32
         CompartmentEntry.Text = _selectedCompartments.Count > 0
             ? string.Join(",", _selectedCompartments.OrderBy(c => c))
             : "";
@@ -158,7 +192,6 @@ public partial class NewAlarmPage : ContentPage
                 ConnectionStatus.TextColor = secondary;
                 ConnectionStatusDot.BackgroundColor = secondary;
 
-                // Procurar elementos adicionais se existirem
                 var deviceLabel = this.FindByName<Label>("DeviceStatusText");
                 if (deviceLabel != null)
                 {
@@ -204,6 +237,36 @@ public partial class NewAlarmPage : ContentPage
         if (e.Parameter is string param && int.TryParse(param, out int compartment))
         {
             ToggleCompartment(compartment);
+        }
+    }
+
+    private async void OnCompartmentLabelTapped(object sender, TappedEventArgs e)
+    {
+        // Obter o compartimento do parâmetro
+        if (e.Parameter is string param && int.TryParse(param, out int compartment))
+        {
+            string currentName = _compartmentNames[compartment];
+
+            string result = await DisplayPromptAsync(
+                $"Editar Compartimento {compartment}",
+                "Digite o novo nome do compartimento:",
+                keyboard: Keyboard.Default,
+                initialValue: currentName,
+                maxLength: 30,
+                accept: "Salvar",
+                cancel: "Cancelar");
+
+            if (!string.IsNullOrWhiteSpace(result))
+            {
+                // Salvar o novo nome
+                SaveCompartmentName(compartment, result.Trim());
+
+                // Atualizar a UI
+                UpdateCompartmentSelection();
+
+                // Mostrar feedback
+                await DisplayAlertAsync("Sucesso", $"Compartimento renomeado para: {result.Trim()}", "OK");
+            }
         }
     }
 
@@ -256,30 +319,32 @@ public partial class NewAlarmPage : ContentPage
         // Validar seleção
         if (_selectedCompartments.Count == 0)
         {
-            await DisplayAlert("Erro", "Selecione pelo menos um compartimento.", "OK");
+            await DisplayAlertAsync("Erro", "Selecione pelo menos um compartimento.", "OK");
             return;
         }
 
         if (!TimePicker.Time.HasValue)
         {
-            await DisplayAlert("Erro", "Selecione um horário válido.", "OK");
+            await DisplayAlertAsync("Erro", "Selecione um horário válido.", "OK");
             return;
         }
 
         if (!AlarmService.IsConnected)
         {
-            var confirm = await DisplayAlert("Aviso",
+            var confirm = await DisplayAlertAsync("Aviso",
                                             "Dispositivo não está conectado. Deseja salvar mesmo assim?",
                                             "Sim", "Não");
             if (!confirm) return;
         }
 
         // Criar ou atualizar alarme
+        // IMPORTANTE: Compartment continua guardando os números (ex: "1,2,3")
+        // Isso é o que será enviado para o ESP32
         var alarm = new Alarm
         {
             Id = _editingAlarm?.Id ?? 0,
             Time = TimePicker.Time.Value,
-            Compartment = CompartmentEntry.Text
+            Compartment = CompartmentEntry.Text  // Isso contém "1,2,3" ou "1", etc.
         };
 
         try
@@ -287,19 +352,19 @@ public partial class NewAlarmPage : ContentPage
             if (_editingAlarm != null)
             {
                 await AlarmService.UpdateAlarmAsync(alarm);
-                await DisplayAlert("Sucesso", "Alarme atualizado com sucesso!", "OK");
+                await DisplayAlertAsync("Sucesso", "Alarme atualizado com sucesso!", "OK");
             }
             else
             {
                 await AlarmService.AddAlarmAsync(alarm);
-                await DisplayAlert("Sucesso", "Alarme criado com sucesso!", "OK");
+                await DisplayAlertAsync("Sucesso", "Alarme criado com sucesso!", "OK");
             }
 
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Erro", $"Falha ao salvar alarme: {ex.Message}", "OK");
+            await DisplayAlertAsync("Erro", $"Falha ao salvar alarme: {ex.Message}", "OK");
         }
     }
 
@@ -312,7 +377,7 @@ public partial class NewAlarmPage : ContentPage
     {
         if (_editingAlarm == null) return;
 
-        var confirm = await DisplayAlert("Confirmar exclusão",
+        var confirm = await DisplayAlertAsync("Confirmar exclusão",
                                         "Tem certeza que deseja excluir este alarme?",
                                         "Sim", "Não");
 
@@ -321,12 +386,12 @@ public partial class NewAlarmPage : ContentPage
             try
             {
                 await AlarmService.DeleteAlarmAsync(_editingAlarm.Id);
-                await DisplayAlert("Sucesso", "Alarme excluído com sucesso!", "OK");
+                await DisplayAlertAsync("Sucesso", "Alarme excluído com sucesso!", "OK");
                 await Navigation.PopAsync();
             }
             catch (Exception ex)
             {
-                await DisplayAlert("Erro", $"Falha ao excluir alarme: {ex.Message}", "OK");
+                await DisplayAlertAsync("Erro", $"Falha ao excluir alarme: {ex.Message}", "OK");
             }
         }
     }
@@ -336,18 +401,18 @@ public partial class NewAlarmPage : ContentPage
     {
         if (!AlarmService.IsConnected)
         {
-            await DisplayAlert("Erro", "Dispositivo não conectado", "OK");
+            await DisplayAlertAsync("Erro", "Dispositivo não conectado", "OK");
             return;
         }
 
         try
         {
             await AlarmService.TriggerBuzzerAsync();
-            await DisplayAlert("Sucesso", "Comando enviado ao dispositivo", "OK");
+            await DisplayAlertAsync("Sucesso", "Comando enviado ao dispositivo", "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Erro", $"Falha ao acionar buzzer: {ex.Message}", "OK");
+            await DisplayAlertAsync("Erro", $"Falha ao acionar buzzer: {ex.Message}", "OK");
         }
     }
 }

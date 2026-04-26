@@ -236,55 +236,85 @@ public static class AlarmService
 
     public static async Task LoadHistoryAsync()
     {
-        if (_connection?.IsConnected != true) return;
-
-        string? response = await _connection.SendAndReceiveAsync("F*");
-        if (string.IsNullOrEmpty(response) || response == "0")
+        try
         {
-            MainThread.BeginInvokeOnMainThread(() => _history.Clear());
-            SaveData();
-            return;
-        }
+            if (_connection?.IsConnected != true) return;
 
-        var newHistory = new List<HistoryEntry>();
-        var items = response.Split('#', StringSplitOptions.RemoveEmptyEntries);
+            string? response = await _connection.SendAndReceiveAsync("F*");
 
-        foreach (var item in items)
-        {
-            var parts = item.Split(',');
-            if (parts.Length >= 7)
+            if (string.IsNullOrEmpty(response) || response == "0")
             {
-                if (int.TryParse(parts[0], out int alarmId) &&
-                    int.TryParse(parts[1], out int dia) &&
-                    int.TryParse(parts[2], out int mes) &&
-                    int.TryParse(parts[3], out int ano) &&
-                    int.TryParse(parts[4], out int hora) &&
-                    int.TryParse(parts[5], out int minuto) &&
-                    int.TryParse(parts[6], out int ok))
-                {
-                    var alarm = _alarms.FirstOrDefault(a => a.Id == alarmId);
+                MainThread.BeginInvokeOnMainThread(() => _history.Clear());
+                SaveData();
+                return;
+            }
 
-                    newHistory.Add(new HistoryEntry
+            var newHistory = new List<HistoryEntry>();
+            var items = response.Split('#', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var item in items)
+            {
+                var parts = item.Split(',');
+                if (parts.Length >= 7)
+                {
+                    if (int.TryParse(parts[0], out int alarmId) &&
+                        int.TryParse(parts[1], out int dia) &&
+                        int.TryParse(parts[2], out int mes) &&
+                        int.TryParse(parts[3], out int ano) &&
+                        int.TryParse(parts[4], out int hora) &&
+                        int.TryParse(parts[5], out int minuto) &&
+                        int.TryParse(parts[6], out int ok))
                     {
-                        AlarmId = alarmId,
-                        Compartment = alarm?.Compartment ?? "Desconhecido",
-                        DateTime = new DateTime(ano, mes, dia, hora, minuto, 0),
-                        IsOk = ok == 1
-                    });
+                        var alarm = _alarms.FirstOrDefault(a => a.Id == alarmId);
+
+                        // VALIDAÇÃO DA DATA
+                        DateTime dataValida;
+                        try
+                        {
+                            // Verificar se os valores são válidos
+                            if (ano < 2024 || ano > 2030) ano = 2026;
+                            if (mes < 1 || mes > 12) mes = 1;
+                            if (dia < 1 || dia > 31) dia = 1;
+                            if (hora < 0 || hora > 23) hora = 0;
+                            if (minuto < 0 || minuto > 59) minuto = 0;
+
+                            // Tentar criar a data
+                            dataValida = new DateTime(ano, mes, dia, hora, minuto, 0);
+                        }
+                        catch
+                        {
+                            // Se falhar, usar a data atual
+                            dataValida = DateTime.Now;
+                            System.Diagnostics.Debug.WriteLine($"Data inválida recebida: {ano}/{mes}/{dia} {hora}:{minuto}");
+                        }
+
+                        newHistory.Add(new HistoryEntry
+                        {
+                            AlarmId = alarmId,
+                            Compartment = alarm?.Compartment ?? "Desconhecido",
+                            DateTime = dataValida,
+                            IsOk = ok == 1
+                        });
+                    }
                 }
             }
-        }
 
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            _history.Clear();
-            foreach (var entry in newHistory.OrderByDescending(h => h.DateTime))
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                _history.Add(entry);
-            }
-        });
+                _history.Clear();
+                foreach (var entry in newHistory.OrderByDescending(h => h.DateTime))
+                {
+                    _history.Add(entry);
+                }
+            });
 
-        SaveData();
+            SaveData();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Erro em LoadHistoryAsync: {ex.Message}");
+            throw;
+        }
     }
 
     private static async Task SyncTimeAsync()

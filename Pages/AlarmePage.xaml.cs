@@ -5,11 +5,17 @@ namespace Esp32Medication.Pages;
 
 public partial class AlarmePage : ContentPage
 {
+    private Dictionary<int, string> _compartmentNames = new();
+
     public AlarmePage()
     {
         InitializeComponent();
 
-        AlarmsCollection.ItemsSource = AlarmService.Alarms;
+        // Carregar nomes dos compartimentos
+        LoadCompartmentNames();
+
+        // Converter alarmes antes de exibir
+        UpdateAlarmsDisplay();
 
         // Inscrever-se em eventos
         AlarmService.ConnectionChanged += OnConnectionChanged;
@@ -20,7 +26,9 @@ public partial class AlarmePage : ContentPage
     {
         base.OnAppearing();
 
-        // Atualizar lista quando a página aparece
+        // Recarregar nomes e atualizar display quando a página aparece
+        LoadCompartmentNames();
+        UpdateAlarmsDisplay();
         UpdateConnectionStatus();
     }
 
@@ -31,9 +39,66 @@ public partial class AlarmePage : ContentPage
         AlarmService.AlarmTriggered -= OnAlarmTriggered;
     }
 
+    private void LoadCompartmentNames()
+    {
+        // Carregar nomes salvos dos compartimentos
+        for (int i = 1; i <= 3; i++)
+        {
+            string savedName = Preferences.Get($"CompartmentName_{i}", $"Comp. {i}");
+            _compartmentNames[i] = savedName;
+        }
+    }
+
+    private void UpdateAlarmsDisplay()
+    {
+        // Criar uma lista de alarmes com os nomes dos compartimentos convertidos
+        var alarmsWithNames = AlarmService.Alarms.Select(alarm => new
+        {
+            Alarm = alarm,
+            DisplayCompartment = ConvertCompartmentNumbersToNames(alarm.Compartment)
+        }).ToList();
+
+        // Atualizar a CollectionView com os dados convertidos
+        AlarmsCollection.ItemsSource = alarmsWithNames.Select(a => new AlarmDisplayModel
+        {
+            Id = a.Alarm.Id,
+            Time = a.Alarm.Time,
+            Compartment = a.DisplayCompartment,
+            OriginalCompartment = a.Alarm.Compartment
+        }).ToList();
+    }
+
+    private string ConvertCompartmentNumbersToNames(string compartmentNumbers)
+    {
+        if (string.IsNullOrWhiteSpace(compartmentNumbers))
+            return "Nenhum";
+
+        var parts = compartmentNumbers.Split(',');
+        var names = new List<string>();
+
+        foreach (var part in parts)
+        {
+            if (int.TryParse(part.Trim(), out int compNumber) && _compartmentNames.ContainsKey(compNumber))
+            {
+                names.Add(_compartmentNames[compNumber]);
+            }
+            else
+            {
+                names.Add($"Comp. {part.Trim()}");
+            }
+        }
+
+        return string.Join(", ", names);
+    }
+
     private void OnConnectionChanged(object? sender, bool isConnected)
     {
         MainThread.BeginInvokeOnMainThread(UpdateConnectionStatus);
+    }
+
+    private void OnAlarmsChanged(object? sender, EventArgs e)
+    {
+        MainThread.BeginInvokeOnMainThread(UpdateAlarmsDisplay);
     }
 
     private void UpdateConnectionStatus()
@@ -56,9 +121,9 @@ public partial class AlarmePage : ContentPage
             var alarm = AlarmService.Alarms.FirstOrDefault(a => a.Id == alarmId);
             if (alarm != null)
             {
-                // Mostrar notificação de alarme
-                await DisplayAlert("🔔 Alarme Disparado!",
-                    $"Compartimento {alarm.Compartment} às {alarm.Time:hh\\:mm}",
+                string displayCompartment = ConvertCompartmentNumbersToNames(alarm.Compartment);
+                await DisplayAlertAsync("🔔 Alarme Disparado!",
+                    $"Compartimento {displayCompartment} às {alarm.Time:hh\\:mm}",
                     "OK");
             }
         });
@@ -71,7 +136,7 @@ public partial class AlarmePage : ContentPage
             // Verificar conexão
             if (!AlarmService.IsConnected)
             {
-                var connect = await DisplayAlert("Desconectado",
+                var connect = await DisplayAlertAsync("Desconectado",
                     "Conectar ao ESP32 para sincronizar?",
                     "Sim", "Não");
 
@@ -80,7 +145,7 @@ public partial class AlarmePage : ContentPage
                     bool connected = await AlarmService.ConnectAsync();
                     if (!connected)
                     {
-                        await DisplayAlert("Erro", "Não foi possível conectar ao ESP32", "OK");
+                        await DisplayAlertAsync("Erro", "Não foi possível conectar ao ESP32", "OK");
                         ((RefreshView)sender).IsRefreshing = false;
                         return;
                     }
@@ -95,14 +160,15 @@ public partial class AlarmePage : ContentPage
             // Sincronizar alarmes do ESP32
             await AlarmService.LoadFromESP32Async();
 
-            AlarmsCollection.ItemsSource = AlarmService.Alarms;
+            // Atualizar display com nomes
+            UpdateAlarmsDisplay();
 
             // Opcional: mostrar mensagem de sucesso
-            await DisplayAlert("Sucesso", "Alarmes sincronizados com o dispositivo", "OK");
+            await DisplayAlertAsync("Sucesso", "Alarmes sincronizados com o dispositivo", "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Erro", $"Falha ao sincronizar: {ex.Message}", "OK");
+            await DisplayAlertAsync("Erro", $"Falha ao sincronizar: {ex.Message}", "OK");
         }
         finally
         {
@@ -118,9 +184,16 @@ public partial class AlarmePage : ContentPage
 
     private async void OnEditClicked(object sender, EventArgs e)
     {
-        if (sender is ImageButton btn && btn.CommandParameter is Alarm alarm)
+        if (sender is ImageButton btn && btn.CommandParameter is AlarmDisplayModel alarmDisplay)
         {
-            await Navigation.PushAsync(new NewAlarmPage(alarm));
+            // Passar o alarme original com os números
+            var originalAlarm = new Alarm
+            {
+                Id = alarmDisplay.Id,
+                Time = alarmDisplay.Time,
+                Compartment = alarmDisplay.OriginalCompartment
+            };
+            await Navigation.PushAsync(new NewAlarmPage(originalAlarm));
         }
     }
 
@@ -129,11 +202,11 @@ public partial class AlarmePage : ContentPage
     {
         if (AlarmService.IsConnected)
         {
-            await DisplayAlert("Conectado", "Dispositivo conectado ao ESP32", "OK");
+            await DisplayAlertAsync("Conectado", "Dispositivo conectado ao ESP32", "OK");
         }
         else
         {
-            var connect = await DisplayAlert("Desconectado",
+            var connect = await DisplayAlertAsync("Desconectado",
                 "Deseja conectar agora?",
                 "Sim", "Não");
 
@@ -142,13 +215,22 @@ public partial class AlarmePage : ContentPage
                 bool connected = await AlarmService.ConnectAsync();
                 if (connected)
                 {
-                    await DisplayAlert("Sucesso", "Conectado ao ESP32", "OK");
+                    await DisplayAlertAsync("Sucesso", "Conectado ao ESP32", "OK");
                 }
                 else
                 {
-                    await DisplayAlert("Erro", "Falha na conexão", "OK");
+                    await DisplayAlertAsync("Erro", "Falha na conexão", "OK");
                 }
             }
         }
     }
+}
+
+// Modelo auxiliar para exibição na CollectionView
+public class AlarmDisplayModel
+{
+    public int Id { get; set; }
+    public TimeSpan Time { get; set; }
+    public string Compartment { get; set; } = string.Empty;  // Nomes para exibição
+    public string OriginalCompartment { get; set; } = string.Empty;  // Números originais
 }
