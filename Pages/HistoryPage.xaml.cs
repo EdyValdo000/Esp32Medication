@@ -14,7 +14,6 @@ public partial class HistoryPage : ContentPage
     public HistoryPage()
     {
         InitializeComponent();
-
         CarregarNomesCompartimentos();
 
         // Configurar CollectionView com os dados convertidos
@@ -36,6 +35,7 @@ public partial class HistoryPage : ContentPage
         // Recarregar nomes e atualizar display quando a página aparece
         CarregarNomesCompartimentos();
         AtualizarHistorico();
+        UpdateConnectionStatus();
 
         // Sincronizar histórico se estiver conectado
         if (AlarmService.IsConnected)
@@ -52,18 +52,24 @@ public partial class HistoryPage : ContentPage
 
     private void CarregarNomesCompartimentos()
     {
-        // Carregar nomes salvos dos compartimentos
-        for (int i = 1; i <= 3; i++)
+        try
         {
-            string savedName = Preferences.Get($"CompartmentName_{i}", $"Comp. {i}");
-            _compartmentNames[i] = savedName;
+            for (int i = 1; i <= 3; i++)
+            {
+                string savedName = Preferences.Get($"CompartmentName_{i}", $"Compartimento {i}");
+                _compartmentNames[i] = savedName;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Erro ao carregar nomes: {ex.Message}");
         }
     }
 
     private string ConverterNumeroParaNome(string compartmentNumbers)
     {
         if (string.IsNullOrWhiteSpace(compartmentNumbers))
-            return "Nenhum";
+            return "Nenhum compartimento";
 
         var parts = compartmentNumbers.Split(',');
         var names = new List<string>();
@@ -76,7 +82,7 @@ public partial class HistoryPage : ContentPage
             }
             else
             {
-                names.Add($"Comp. {part.Trim()}");
+                names.Add($"Compartimento {part.Trim()}");
             }
         }
 
@@ -87,27 +93,51 @@ public partial class HistoryPage : ContentPage
     {
         try
         {
-            // Limpar e recriar a lista com nomes convertidos
-            _displayHistory.Clear();
-
-            foreach (var item in AlarmService.History)
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                _displayHistory.Add(new HistoryItemDisplay
-                {
-                    Compartment = ConverterNumeroParaNome(item.Compartment),
-                    Times = item.Times,
-                    IsOk = item.IsOk,
-                    OriginalCompartment = item.Compartment,
-                    OriginalTimes = item.Times,
-                    OriginalIsOk = item.IsOk
-                });
-            }
+                _displayHistory.Clear();
 
-            UpdateStats();
+                // Ordenar histórico do mais recente para o mais antigo
+                var sortedHistory = AlarmService.History
+                    .OrderByDescending(h => h.Times)
+                    .ToList();
+
+                foreach (var item in sortedHistory)
+                {
+                    _displayHistory.Add(new HistoryItemDisplay
+                    {
+                        Compartment = ConverterNumeroParaNome(item.Compartment),
+                        Times = FormatTimeString(item.Times),
+                        IsOk = item.IsOk,
+                        OriginalCompartment = item.Compartment,
+                        OriginalTimes = item.Times,
+                        OriginalIsOk = item.IsOk
+                    });
+                }
+
+                UpdateStats();
+            });
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Erro ao atualizar histórico: {ex.Message}");
+        }
+    }
+
+    private string FormatTimeString(string times)
+    {
+        // Tenta formatar string de tempo para um formato mais amigável
+        try
+        {
+            if (DateTime.TryParse(times, out DateTime dateTime))
+            {
+                return dateTime.ToString("dd/MM/yyyy HH:mm");
+            }
+            return times;
+        }
+        catch
+        {
+            return times;
         }
     }
 
@@ -126,43 +156,63 @@ public partial class HistoryPage : ContentPage
 
     private void UpdateConnectionStatus()
     {
-        if (AlarmService.IsConnected)
+        try
         {
-            if (Application.Current?.Resources.TryGetValue("Primary", out var primaryColor) == true &&
-                primaryColor is Color primary)
+            bool isConnected = AlarmService.IsConnected;
+
+            if (isConnected)
             {
-                ChartContainer.BackgroundColor = primary;
+                StatusLabel.Text = "Sincronizado com o dispositivo";
+                StatusLabel.TextColor = (Color)Application.Current.Resources["Secondary"];
+                ConnectionStatus.Text = "Online";
+                ConnectionStatus.TextColor = (Color)Application.Current.Resources["Secondary"];
+                ConnectionStatusDot.BackgroundColor = (Color)Application.Current.Resources["Secondary"];
+
+                if (Application.Current?.Resources.TryGetValue("Primary", out var primaryColor) == true &&
+                    primaryColor is Color primary)
+                {
+                    ChartContainer.BackgroundColor = primary;
+                }
             }
             else
             {
-                ChartContainer.BackgroundColor = Colors.Green;
+                StatusLabel.Text = "Desconectado - Toque para sincronizar";
+                StatusLabel.TextColor = (Color)Application.Current.Resources["Danger"];
+                ConnectionStatus.Text = "Offline";
+                ConnectionStatus.TextColor = (Color)Application.Current.Resources["Danger"];
+                ConnectionStatusDot.BackgroundColor = (Color)Application.Current.Resources["Danger"];
+
+                if (Application.Current?.Resources.TryGetValue("SurfaceVariant", out var surfaceVariant) == true &&
+                    surfaceVariant is Color surface)
+                {
+                    ChartContainer.BackgroundColor = surface;
+                }
             }
         }
-        else
+        catch (Exception ex)
         {
-            if (Application.Current?.Resources.TryGetValue("SurfaceVariant", out var surfaceVariant) == true &&
-                surfaceVariant is Color surface)
-            {
-                ChartContainer.BackgroundColor = surface;
-            }
-            else
-            {
-                ChartContainer.BackgroundColor = Colors.Gray;
-            }
+            System.Diagnostics.Debug.WriteLine($"Erro ao atualizar status: {ex.Message}");
         }
     }
 
     private void UpdateStats()
     {
-        var total = _displayHistory.Count;
-        var ok = _displayHistory.Count(h => h.IsOk);
-        var percent = total == 0 ? 0 : (ok * 100 / total);
+        try
+        {
+            var total = _displayHistory.Count;
+            var ok = _displayHistory.Count(h => h.IsOk);
+            var percent = total == 0 ? 0 : (int)Math.Round((ok * 100.0 / total));
 
-        ChartCountLabel.Text = $"{ok} de {total} doses tomadas";
-        ChartSummaryLabel.Text = $"{percent}% dos medicamentos";
-        ChartPercentage.Text = $"{percent}%";
+            ChartCountLabel.Text = $"{ok} de {total} doses";
+            ChartSummaryLabel.Text = $"{percent}% de adesão";
+            ChartPercentage.Text = $"{percent}%";
 
-        UpdateChartColor(percent);
+            UpdateChartColor(percent);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Erro ao atualizar stats: {ex.Message}");
+        }
     }
 
     private void UpdateChartColor(int percent)
@@ -171,39 +221,15 @@ public partial class HistoryPage : ContentPage
 
         if (percent >= 80)
         {
-            if (Application.Current?.Resources.TryGetValue("Primary", out var primaryColor) == true &&
-                primaryColor is Color primary)
-            {
-                chartColor = primary;
-            }
-            else
-            {
-                chartColor = Colors.Green;
-            }
+            chartColor = (Color)Application.Current.Resources["ServoActive"];
         }
         else if (percent >= 50)
         {
-            if (Application.Current?.Resources.TryGetValue("Warning", out var warningColor) == true &&
-                warningColor is Color warning)
-            {
-                chartColor = warning;
-            }
-            else
-            {
-                chartColor = Colors.Orange;
-            }
+            chartColor = (Color)Application.Current.Resources["Warning"];
         }
         else
         {
-            if (Application.Current?.Resources.TryGetValue("Danger", out var dangerColor) == true &&
-                dangerColor is Color danger)
-            {
-                chartColor = danger;
-            }
-            else
-            {
-                chartColor = Colors.Red;
-            }
+            chartColor = (Color)Application.Current.Resources["Danger"];
         }
 
         try
@@ -225,63 +251,68 @@ public partial class HistoryPage : ContentPage
         try
         {
             await AlarmService.LoadHistoryAsync();
-            // Após carregar, atualizar o display com os nomes
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 AtualizarHistorico();
+                UpdateConnectionStatus();
             });
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Erro ao carregar histórico: {ex.Message}");
-            // Não mostrar alerta aqui para não incomodar o usuário
         }
     }
 
     private async void OnRefreshClicked(object sender, EventArgs e)
     {
-        // Evitar múltiplos refresh simultâneos
         if (_isRefreshing) return;
-
         _isRefreshing = true;
 
         try
         {
+            // Desabilitar botão durante refresh
+            RefreshButton.IsEnabled = false;
+
+            // Mostrar feedback visual
+            StatusLabel.Text = "Sincronizando...";
+            StatusLabel.TextColor = (Color)Application.Current.Resources["Secondary"];
+
             if (!AlarmService.IsConnected)
             {
                 bool connect = await DisplayAlert("Desconectado",
-                    "Conectar ao dispositivo para sincronizar histórico?",
-                    "Sim", "Não");
+                    "Conectar ao dispositivo para sincronizar o histórico?",
+                    "Sim, conectar", "Agora não");
 
                 if (connect)
                 {
                     bool connected = await AlarmService.ConnectAsync();
                     if (connected)
                     {
-                        await AlarmService.LoadHistoryAsync();
-                        // Recarregar nomes e atualizar display
-                        CarregarNomesCompartimentos();
-                        AtualizarHistorico();
-                        await DisplayAlert("Sucesso", "Histórico atualizado!", "OK");
+                        await LoadHistorySafelyAsync();
+                        await DisplayAlert("Sucesso",
+                            $"Histórico sincronizado!\n{_displayHistory.Count} registro(s) encontrado(s)",
+                            "OK");
                     }
                     else
                     {
-                        await DisplayAlert("Erro", "Não foi possível conectar ao dispositivo", "OK");
+                        await DisplayAlert("Erro",
+                            "Não foi possível conectar ao dispositivo. Verifique o IP nas configurações.",
+                            "OK");
                     }
                 }
                 return;
             }
 
-            // Mostrar indicador de carregamento
-            RefreshButton.IsEnabled = false;
-
+            // Sincronizar histórico
             await AlarmService.LoadHistoryAsync();
 
-            // Recarregar nomes (caso tenham sido alterados) e atualizar display
+            // Recarregar nomes e atualizar display
             CarregarNomesCompartimentos();
             AtualizarHistorico();
 
-            await DisplayAlert("Sucesso", "Histórico atualizado!", "OK");
+            await DisplayAlert("Sucesso",
+                $"Histórico atualizado!\n{_displayHistory.Count} registro(s) encontrado(s)",
+                "OK");
         }
         catch (Exception ex)
         {
@@ -292,6 +323,34 @@ public partial class HistoryPage : ContentPage
         {
             RefreshButton.IsEnabled = true;
             _isRefreshing = false;
+            UpdateConnectionStatus();
+        }
+    }
+
+    private async void OnRefresh(object sender, EventArgs e)
+    {
+        OnRefreshClicked(sender, e);
+        if (sender is RefreshView refreshView)
+        {
+            refreshView.IsRefreshing = false;
+        }
+    }
+
+    private async void OnHistoryItemTapped(object sender, TappedEventArgs e)
+    {
+        try
+        {
+            if (e.Parameter is HistoryItemDisplay item)
+            {
+                string status = item.IsOk ? "✅ Tomado corretamente" : "❌ Não tomado";
+                string message = $"💊 {item.Compartment}\n\n⏰ {item.Times}\n\n📊 Status: {status}";
+
+                await DisplayAlert("Detalhes do Registro", message, "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Erro ao exibir detalhes: {ex.Message}");
         }
     }
 }
@@ -299,7 +358,7 @@ public partial class HistoryPage : ContentPage
 // Modelo auxiliar para exibição na CollectionView
 public class HistoryItemDisplay
 {
-    public string Compartment { get; set; } = string.Empty;  // Nomes para exibição
+    public string Compartment { get; set; } = string.Empty;
     public string Times { get; set; } = string.Empty;
     public bool IsOk { get; set; }
 

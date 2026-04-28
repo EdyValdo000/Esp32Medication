@@ -4,65 +4,181 @@
              xmlns:models="clr-namespace:Esp32Medication.Pages"
              x:Class="Esp32Medication.Pages.AlarmePage"
              Title="Alarmes"
-             BackgroundColor="{StaticResource Background}">
+             BackgroundColor="{StaticResource Background}"
+             NavigationPage.HasBackButton="False">
 
-    <Grid Margin="5" Padding="10">
-        <RefreshView Refreshing="OnRefresh">
-            <CollectionView x:Name="AlarmsCollection"
-                            Margin="16,16,16,90"
-                            ItemsLayout="VerticalList">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:AlarmDisplayModel">
-                        <Border Padding="16" Margin="0,0,0,12" BackgroundColor="{StaticResource Surface}">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Cabeçalho com Status -->
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource Surface}"
+                Padding="16,12"
+                StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="0,0,24,24" />
+            </Border.StrokeShape>
+
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout>
+                    <Label Text="Meus Alarmes" 
+                           FontFamily="MiSans-Bold"
+                           FontSize="22" 
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Label x:Name="StatusLabel"
+                           Text="Conectado"
+                           FontSize="12"
+                           TextColor="{StaticResource Secondary}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="{StaticResource SurfaceVariant}"
+                        Padding="12,8"
+                        StrokeThickness="0"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="8">
+                        <Label x:Name="ConnectionStatus"
+                               Text="Online"
+                               FontSize="12"
+                               FontFamily="MiSans-Medium"
+                               TextColor="{StaticResource Secondary}"
+                               VerticalOptions="Center"/>
+                        <Border x:Name="ConnectionStatusDot"
+                                WidthRequest="10"
+                                HeightRequest="10"
+                                BackgroundColor="{StaticResource Secondary}"
+                                StrokeThickness="0">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="16" />
+                                <RoundRectangle CornerRadius="5"/>
                             </Border.StrokeShape>
-
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                <VerticalStackLayout>
-                                    <Label Text="{Binding Time, Converter={StaticResource TimeSpanToStringConverter}}"
-                                           FontAttributes="Bold"
-                                           FontSize="32"
-                                           TextColor="#111827" />
-                                    <Label FontSize="14" TextColor="#6B7280">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="{Binding Compartment}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                </VerticalStackLayout>
-
-                                <HorizontalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="8">
-                                    <ImageButton Clicked="OnEditClicked" CommandParameter="{Binding .}" BackgroundColor="Transparent" WidthRequest="20" HeightRequest="20" CornerRadius="20">
-                                        <ImageButton.Source>
-                                            <FontImageSource FontFamily="fontello" 
-                                                             Glyph="&#61628;"
-                                                             Color="{StaticResource Primary}" />
-                                        </ImageButton.Source>
-                                    </ImageButton>
-                                </HorizontalStackLayout>
-                            </Grid>
                         </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </RefreshView>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
 
-        <!-- Floating Action Button -->
-        <Button x:Name="Fab" Text="+" WidthRequest="56" HeightRequest="56" CornerRadius="28"
-                TextColor="{StaticResource TextWhite}"
-                FontSize="28"
-                HorizontalOptions="End" VerticalOptions="End"
-                Margin="0,0,20,30"
-                Clicked="OnAddClicked">
-            <Button.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
-                    <GradientStop Color="{StaticResource Primary}" Offset="0" />
-                    <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.5" />
-                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
-                </LinearGradientBrush>
-            </Button.Background>
-        </Button>
+        <!-- Lista de Alarmes -->
+        <Grid Grid.Row="1" Margin="5,0,5,0">
+            <RefreshView Refreshing="OnRefresh">
+                <CollectionView x:Name="AlarmsCollection"
+                                Margin="16,16,16,90"
+                                ItemsLayout="VerticalList">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Spacing="16" 
+                                             HorizontalOptions="Center" 
+                                             VerticalOptions="Center"
+                                             Padding="20">
+                            <Label Text="⏰"
+                                   FontSize="64"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="Nenhum alarme configurado"
+                                   FontSize="16"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="Toque no botão + para adicionar"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:AlarmDisplayModel">
+                            <Border Padding="16" 
+                                    Margin="0,0,0,12" 
+                                    BackgroundColor="{StaticResource Surface}"
+                                    StrokeThickness="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnAlarmTapped" CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                    <VerticalStackLayout>
+                                        <!-- Horário principal -->
+                                        <Label Text="{Binding Time, Converter={StaticResource TimeSpanToStringConverter}}"
+                                               FontAttributes="Bold"
+                                               FontSize="34"
+                                               TextColor="{StaticResource TextPrimary}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" 
+                                                             Binding="{Binding IsActive}" 
+                                                             Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+
+                                        <!-- Compartimentos com ícone -->
+                                        <Label FontSize="13" TextColor="{StaticResource TextSecondary}">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="💊 " />
+                                                    <Span Text="{Binding Compartment}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </VerticalStackLayout>
+
+                                    <!-- Botão de editar -->
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="{StaticResource SurfaceVariant}"
+                                            Padding="12"
+                                            StrokeThickness="0"
+                                            VerticalOptions="Center"
+                                            HorizontalOptions="End">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+                                        <ImageButton Clicked="OnEditClicked" 
+                                                     CommandParameter="{Binding .}" 
+                                                     BackgroundColor="Transparent" 
+                                                     WidthRequest="22" 
+                                                     HeightRequest="22">
+                                            <ImageButton.Source>
+                                                <FontImageSource FontFamily="fontello" 
+                                                                 Glyph="✎"
+                                                                 Color="{StaticResource Primary}" />
+                                            </ImageButton.Source>
+                                        </ImageButton>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Floating Action Button com efeito -->
+            <Border x:Name="FabBorder"
+                    HorizontalOptions="End" 
+                    VerticalOptions="End"
+                    Margin="0,0,20,30"
+                    StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="30" />
+                </Border.StrokeShape>
+                <Button x:Name="Fab" 
+                        Text="+" 
+                        WidthRequest="60" 
+                        HeightRequest="60" 
+                        CornerRadius="30"
+                        TextColor="{StaticResource TextWhite}"
+                        FontSize="32"
+                        Clicked="OnAddClicked">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
+                            <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                            <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.5" />
+                            <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                </Button>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

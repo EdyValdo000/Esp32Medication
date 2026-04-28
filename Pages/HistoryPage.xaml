@@ -3,91 +3,280 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Esp32Medication.Pages"
              x:Class="Esp32Medication.Pages.HistoryPage"
-             Title="Histórico">
+             Title="Histórico"
+             BackgroundColor="{StaticResource Background}"
+             NavigationPage.HasBackButton="False">
 
-    <Grid BackgroundColor="{StaticResource Background}" RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
 
-        <!-- Stats Card -->
-        <Border BackgroundColor="{StaticResource Surface}" Padding="16">
+        <!-- Cabeçalho com Status -->
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource Surface}"
+                Padding="16,12"
+                StrokeThickness="0">
             <Border.StrokeShape>
-                <RoundRectangle CornerRadius="16" />
+                <RoundRectangle CornerRadius="0,0,24,24" />
             </Border.StrokeShape>
-            <HorizontalStackLayout Spacing="12">
-                <Border x:Name="ChartContainer" WidthRequest="100" HeightRequest="100" HorizontalOptions="Start" VerticalOptions="Center" BackgroundColor="{StaticResource SurfaceVariant}">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="60" />
-                    </Border.StrokeShape>
-                    <Grid>
-                        <Border x:Name="InnerCircle" WidthRequest="80" HeightRequest="80" BackgroundColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="40" />
-                            </Border.StrokeShape>
-                            <Label x:Name="ChartPercentage" Text="85%" FontAttributes="Bold" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" TextColor="White" />
-                        </Border>
-                    </Grid>
-                </Border>
 
+            <Grid ColumnDefinitions="*,Auto">
                 <VerticalStackLayout>
-                    <Label Text="Esta semana:" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                    <Label x:Name="ChartSummaryLabel" Text="--% dos medicamentos" FontAttributes="Bold" FontSize="16" />
-                    <Label x:Name="ChartCountLabel" Text="0 de 0 doses tomadas" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="Histórico de Medicamentos" 
+                           FontFamily="MiSans-Bold"
+                           FontSize="20" 
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Label x:Name="StatusLabel"
+                           Text="Acompanhe suas doses"
+                           FontSize="12"
+                           TextColor="{StaticResource TextSecondary}" />
                 </VerticalStackLayout>
-            </HorizontalStackLayout>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="{StaticResource SurfaceVariant}"
+                        Padding="12,8"
+                        StrokeThickness="0"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="8">
+                        <Label x:Name="ConnectionStatus"
+                               Text="Online"
+                               FontSize="12"
+                               FontFamily="MiSans-Medium"
+                               TextColor="{StaticResource Secondary}"
+                               VerticalOptions="Center"/>
+                        <Border x:Name="ConnectionStatusDot"
+                                WidthRequest="10"
+                                HeightRequest="10"
+                                BackgroundColor="{StaticResource Secondary}"
+                                StrokeThickness="0">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="5"/>
+                            </Border.StrokeShape>
+                        </Border>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
         </Border>
 
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20" Spacing="16">
-                <CollectionView x:Name="HistoryCollection" ItemsLayout="VerticalList" BackgroundColor="Transparent">
+        <!-- Stats Card Melhorado -->
+        <Border Grid.Row="1"
+                BackgroundColor="{StaticResource Surface}" 
+                Padding="20"
+                Margin="19,19,19,10"
+                StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="20" />
+            </Border.StrokeShape>
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <!-- Gráfico circular melhorado -->
+                <Border Grid.RowSpan="2"
+                        x:Name="ChartContainer" 
+                        WidthRequest="100" 
+                        HeightRequest="100" 
+                        HorizontalOptions="Start" 
+                        VerticalOptions="Center" 
+                        BackgroundColor="{StaticResource SurfaceVariant}"
+                        StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="50" />
+                    </Border.StrokeShape>
+                    <Border x:Name="InnerCircle" 
+                            WidthRequest="80" 
+                            HeightRequest="80" 
+                            BackgroundColor="{StaticResource Primary}" 
+                            HorizontalOptions="Center" 
+                            VerticalOptions="Center"
+                            StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="40" />
+                        </Border.StrokeShape>
+                        <Label x:Name="ChartPercentage" 
+                               Text="0%" 
+                               FontAttributes="Bold" 
+                               FontSize="22" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center" 
+                               TextColor="White" />
+                    </Border>
+                </Border>
+
+                <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                    <Label 
+                        Text="ESTA SEMANA" 
+                        FontSize="11"
+                        FontFamily="MiSans-Medium"
+                        TextColor="{StaticResource TextSecondary}"
+                        Margin="12,0,0,0"/>
+
+                    <Label 
+                        x:Name="ChartSummaryLabel" 
+                        Text="--% de adesão" 
+                        FontAttributes="Bold" 
+                        FontSize="20" 
+                        TextColor="{StaticResource TextPrimary}"
+                        Margin="12,0,0,0"/>
+
+                    <Label 
+                        x:Name="ChartCountLabel" 
+                        Text="0 de 0 doses" 
+                        FontSize="13" 
+                        TextColor="{StaticResource TextSecondary}"
+                        Margin="12,0,0,0"/>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Lista de Histórico -->
+        <Grid Grid.Row="2" Margin="5,0,5,0">
+            <RefreshView Refreshing="OnRefresh">
+                <CollectionView x:Name="HistoryCollection" 
+                                Margin="16,8,16,90"
+                                ItemsLayout="VerticalList" 
+                                BackgroundColor="Transparent">
+
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Spacing="16" 
+                                             HorizontalOptions="Center" 
+                                             VerticalOptions="Center"
+                                             Padding="20">
+                            <Label Text="📋"
+                                   FontSize="64"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="Nenhum registro encontrado"
+                                   FontSize="16"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="Toque no botão 🔄 para sincronizar"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="local:HistoryItemDisplay">
-                            <Border BackgroundColor="{StaticResource Surface}" Padding="12" Margin="0,6,0,6">
+                            <Border BackgroundColor="{StaticResource Surface}" 
+                                    Padding="16" 
+                                    Margin="0,0,0,10"
+                                    StrokeThickness="0">
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="12" />
+                                    <RoundRectangle CornerRadius="16" />
                                 </Border.StrokeShape>
-                                <HorizontalStackLayout HorizontalOptions="FillAndExpand" VerticalOptions="Center" Spacing="12">
-                                    <VerticalStackLayout>
-                                        <Label Text="{Binding Compartment}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                        <Label Text="{Binding Times}" FontAttributes="Bold" FontSize="20" />
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnHistoryItemTapped" CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                                    <!-- Ícone do Status -->
+                                    <Border Grid.RowSpan="2"
+                                            Grid.Column="0"
+                                            WidthRequest="50"
+                                            HeightRequest="50"
+                                            StrokeThickness="0"
+                                            VerticalOptions="Center"
+                                            HorizontalOptions="Start">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="25" />
+                                        </Border.StrokeShape>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" 
+                                                         Binding="{Binding IsOk}" 
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource ServoActive}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" 
+                                                         Binding="{Binding IsOk}" 
+                                                         Value="False">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+
+                                        <Label HorizontalOptions="Center" 
+                                               VerticalOptions="Center"
+                                               FontSize="24">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" 
+                                                             Binding="{Binding IsOk}" 
+                                                             Value="True">
+                                                    <Setter Property="Text" Value="✓" />
+                                                    <Setter Property="TextColor" Value="White" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" 
+                                                             Binding="{Binding IsOk}" 
+                                                             Value="False">
+                                                    <Setter Property="Text" Value="✗" />
+                                                    <Setter Property="TextColor" Value="White" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+
+                                    <!-- Informações -->
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="1" Margin="12,0,0,4">
+                                        <Label Text="{Binding Compartment}" 
+                                               FontSize="13" 
+                                               FontFamily="MiSans-Medium"
+                                               TextColor="{StaticResource TextPrimary}" />
                                     </VerticalStackLayout>
-                                    <Label FontFamily="fontello" FontSize="20" HorizontalOptions="EndAndExpand" VerticalOptions="Center">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="True">
-                                                <Setter Property="Text" Value="&#59399;" />
-                                                <Setter Property="TextColor" Value="{StaticResource ServoActive}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsOk}" Value="False">
-                                                <Setter Property="Text" Value="&#61629;" />
-                                                <Setter Property="TextColor" Value="{StaticResource Warning}" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-                                </HorizontalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="1" Grid.Column="1" Margin="12,0,0,0">
+                                        <Label Text="{Binding Times}" 
+                                               FontSize="18" 
+                                               FontFamily="MiSans-Bold"
+                                               TextColor="{StaticResource TextSecondary}">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="⏰ " FontSize="14"/>
+                                                    <Span Text="{Binding Times}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </VerticalStackLayout>
+
+                                    <!-- Seta indicadora -->
+                                    <Label Grid.RowSpan="2"
+                                           Grid.Column="2"
+                                           Text="›"
+                                           FontSize="24"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center"
+                                           HorizontalOptions="End"/>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
-            </VerticalStackLayout>
-        </ScrollView>
+            </RefreshView>
 
-        <!-- Botão flutuante de atualizar -->
-        <Button x:Name="RefreshButton" 
-                Text="↻" 
-                WidthRequest="56" 
-                HeightRequest="56" 
-                CornerRadius="28"
-                TextColor="{StaticResource TextWhite}"
-                FontSize="28"
-                HorizontalOptions="End" 
-                VerticalOptions="End"
-                Margin="0,0,20,30"
-                Clicked="OnRefreshClicked">
-            <Button.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
-                    <GradientStop Color="{StaticResource Primary}" Offset="0" />
-                    <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.5" />
-                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
-                </LinearGradientBrush>
-            </Button.Background>
-        </Button>
+            <!-- Botão flutuante de atualizar -->
+            <Border x:Name="RefreshBorder"
+                    HorizontalOptions="End" 
+                    VerticalOptions="End"
+                    Margin="0,0,20,30"
+                    StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="30" />
+                </Border.StrokeShape>
+                <Button x:Name="RefreshButton" 
+                        Text="🔄" 
+                        WidthRequest="60" 
+                        HeightRequest="60" 
+                        CornerRadius="30"
+                        TextColor="{StaticResource TextWhite}"
+                        FontSize="28"
+                        Clicked="OnRefreshClicked">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
+                            <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                            <GradientStop Color="{StaticResource PrimaryLight}" Offset="0.5" />
+                            <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                </Button>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>
